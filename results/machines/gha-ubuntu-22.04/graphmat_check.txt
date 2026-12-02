@@ -1,0 +1,42 @@
+== tests/tiny.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    1.000000000000
+vertices:      6
+L1 distance:   5.375e-02
+Spearman rho:  0.771429
+top-6 shared: 6 of 6
+== tests/edge_cases.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    1.000000000000
+vertices:      10
+L1 distance:   2.262e-01
+Spearman rho:  0.811321
+top-10 shared: 10 of 10
+== tests/rmat-10.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    1.000000000000
+vertices:      1024
+L1 distance:   1.008e-01
+Spearman rho:  0.788481
+top-100 shared: 99 of 100
+== data/email-Enron.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    1.000000000000
+vertices:      36692
+L1 distance:   7.959e-07
+Spearman rho:  0.999997
+top-100 shared: 100 of 100
+== data/rmat-20.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    0.999999999993
+vertices:      1048576
+L1 distance:   1.482e-01
+Spearman rho:  0.284530
+top-100 shared: 97 of 100
+== data/soc-LiveJournal1.txt
+iterations:  100 (fixed count, -e 0)
+rank sum:    1.000000000005
+vertices:      4847571
+L1 distance:   4.569e-02
+Spearman rho:  0.948868
+top-100 shared: 95 of 100

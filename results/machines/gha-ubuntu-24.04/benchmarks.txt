@@ -1,0 +1,87 @@
+PageRank benchmarks
+===================
+
+machine:     gha-ubuntu-24.04
+date:        2026-12-02 16:01:24 UTC
+commit:      82e6e21
+cpu:         AMD EPYC 9V74 80-Core Processor
+cores:       2 physical x 1 socket(s), 4 hardware threads
+kernel:      7.0.0-1020-azure
+compiler:    g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+flags:       -std=c++17 -O3 -march=native -fopenmp
+OpenMP env:  OMP_PLACES=threads OMP_PROC_BIND=spread OMP_WAIT_POLICY=default
+method:      20 fixed iterations per run (-e 0), median of 10 runs;
+             time = PageRank iteration loop only (loading not timed)
+baseline:    graphmat
+             speedup = baseline median at 1 thread / variant median
+             vs base = baseline median at the same thread count / variant median
+             min-max = fastest and slowest of the runs (shows noise)
+
+email-Enron  (36692 vertices, 367662 edges)
+----------------------------------------------------------------------------------------
+variant    threads   median ms/it       min-max ms/it  speedup  vs base  efficiency
+graphmat         1          2.763         2.717-3.107     1.00    1.000        100%
+graphmat         2          1.520         1.504-1.527     1.82    1.000         91%
+graphmat         4          1.237         1.228-1.242     2.23    1.000         56%
+combined         1          0.284         0.282-0.288     9.73    9.729        973%
+combined         2          0.166         0.165-0.168    16.64    9.157        832%
+combined         4          0.147         0.147-0.149    18.80    8.415        470%
+dynamic          1          0.471         0.469-0.485     5.87    5.866        587%
+dynamic          2          0.226         0.221-0.241    12.23    6.726        611%
+dynamic          4          0.164         0.160-0.313    16.85    7.543        421%
+ell_scalar       1          0.238         0.237-0.305    11.61   11.609       1161%
+ell_scalar       2          0.177         0.177-0.180    15.61    8.588        781%
+ell_scalar       4          0.174         0.173-0.203    15.88    7.109        397%
+serial           1          0.467         0.464-0.481     5.92    5.916        592%
+simd             1          0.293         0.292-0.297     9.43    9.430        943%
+simd             2          0.223         0.222-0.225    12.39    6.816        620%
+simd             4          0.268         0.266-0.320    10.31    4.616        258%
+static           1          0.478         0.474-0.489     5.78    5.780        578%
+static           2          0.294         0.288-0.338     9.40    5.170        470%
+static           4          0.337         0.333-0.348     8.20    3.671        205%
+
+rmat-20  (1048576 vertices, 16087413 edges)
+----------------------------------------------------------------------------------------
+variant    threads   median ms/it       min-max ms/it  speedup  vs base  efficiency
+graphmat         1        100.745      99.848-101.829     1.00    1.000        100%
+graphmat         2         53.671       53.591-53.854     1.88    1.000         94%
+graphmat         4         45.331       45.153-48.425     2.22    1.000         56%
+combined         1         37.372       35.051-40.175     2.70    2.696        270%
+combined         2         14.230       13.896-14.551     7.08    3.772        354%
+combined         4         11.453       11.419-11.547     8.80    3.958        220%
+dynamic          1         38.662       37.006-40.260     2.61    2.606        261%
+dynamic          2         17.214       16.830-18.873     5.85    3.118        293%
+dynamic          4         11.743       11.580-11.958     8.58    3.860        214%
+ell_scalar       1         32.070       30.760-34.421     3.14    3.141        314%
+ell_scalar       2         14.547       14.304-14.952     6.93    3.689        346%
+ell_scalar       4         10.493       10.398-12.133     9.60    4.320        240%
+serial           1         35.182       34.198-36.921     2.86    2.864        286%
+simd             1         30.980       27.657-33.189     3.25    3.252        325%
+simd             2         14.102       13.833-14.988     7.14    3.806        357%
+simd             4         11.840       11.558-12.310     8.51    3.829        213%
+static           1         38.954       37.483-42.148     2.59    2.586        259%
+static           2         17.098       16.692-17.309     5.89    3.139        295%
+static           4         12.477       12.266-12.661     8.07    3.633        202%
+
+soc-LiveJournal1  (4847571 vertices, 68993773 edges)
+----------------------------------------------------------------------------------------
+variant    threads   median ms/it       min-max ms/it  speedup  vs base  efficiency
+graphmat         1        540.601     535.006-545.676     1.00    1.000        100%
+graphmat         2        290.236     289.279-294.091     1.86    1.000         93%
+graphmat         4        228.048     225.912-231.717     2.37    1.000         59%
+combined         1        219.604     211.184-228.937     2.46    2.462        246%
+combined         2        107.419     104.851-111.390     5.03    2.702        252%
+combined         4         90.143       84.527-93.189     6.00    2.530        150%
+dynamic          1        212.561     201.550-215.148     2.54    2.543        254%
+dynamic          2        101.763      96.519-105.727     5.31    2.852        266%
+dynamic          4         77.663       73.499-79.788     6.96    2.936        174%
+ell_scalar       1        203.381     187.995-212.769     2.66    2.658        266%
+ell_scalar       2        148.065     143.375-150.289     3.65    1.960        183%
+ell_scalar       4        135.414     127.285-142.573     3.99    1.684        100%
+serial           1        219.467     206.246-227.422     2.46    2.463        246%
+simd             1        227.781     210.696-237.028     2.37    2.373        237%
+simd             2        172.048     153.063-175.619     3.14    1.687        157%
+simd             4        141.880     139.300-152.477     3.81    1.607         95%
+static           1        207.113     198.954-213.605     2.61    2.610        261%
+static           2        170.904     160.251-174.891     3.16    1.698        158%
+static           4        147.658     131.743-155.145     3.66    1.544         92%

@@ -1,0 +1,18 @@
+tests/tiny.txt: 6 vertices, 8 edges, 1 without in-edges
+  rule on every vertex     vs ours: L1 = 5.252e-09  Spearman = 1.000000  top-6 shared = 6
+  rule, in-edges only      vs ours: L1 = 5.375e-02  Spearman = 0.771429  top-6 shared = 6
+tests/edge_cases.txt: 10 vertices, 11 edges, 3 without in-edges
+  rule on every vertex     vs ours: L1 = 2.242e-08  Spearman = 1.000000  top-10 shared = 10
+  rule, in-edges only      vs ours: L1 = 2.262e-01  Spearman = 0.811321  top-10 shared = 10
+tests/rmat-10.txt: 1024 vertices, 6699 edges, 320 without in-edges
+  rule on every vertex     vs ours: L1 = 3.640e-08  Spearman = 1.000000  top-100 shared = 100
+  rule, in-edges only      vs ours: L1 = 1.008e-01  Spearman = 0.788481  top-100 shared = 99
+data/email-Enron.txt: 36692 vertices, 367662 edges, 0 without in-edges
+  rule on every vertex     vs ours: L1 = 4.228e-08  Spearman = 0.999998  top-100 shared = 100
+  rule, in-edges only      vs ours: L1 = 4.228e-08  Spearman = 0.999998  top-100 shared = 100
+data/rmat-20.txt: 1048576 vertices, 16087413 edges, 501411 without in-edges
+  rule on every vertex     vs ours: L1 = 4.733e-08  Spearman = 1.000000  top-100 shared = 100
+  rule, in-edges only      vs ours: L1 = 1.482e-01  Spearman = 0.284530  top-100 shared = 97
+data/soc-LiveJournal1.txt: 4847571 vertices, 68993773 edges, 358331 without in-edges
+  rule on every vertex     vs ours: L1 = 4.286e-08  Spearman = 1.000000  top-100 shared = 100
+  rule, in-edges only      vs ours: L1 = 4.569e-02  Spearman = 0.948868  top-100 shared = 95

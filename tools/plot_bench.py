@@ -36,6 +36,8 @@ def main():
 
     # graph -> (vertices, edges); graph -> variant -> [(threads, speedup)]
     sizes = {}
+    baselines = {}  # graph -> name of the 1-thread baseline the speedups divide
+    machines = {}   # graph -> machine label, for the title (older CSVs have none)
     series = defaultdict(lambda: defaultdict(list))
     with open(args.csv, newline="") as f:
         for row in csv.DictReader(f):
@@ -43,6 +45,8 @@ def main():
                 continue
             g = row["graph"]
             sizes[g] = (int(row["vertices"]), int(row["edges"]))
+            baselines[g] = row.get("baseline", "pagerank_serial").removeprefix("pagerank_")
+            machines[g] = row.get("machine", "")
             series[g][row["variant"]].append((int(row["threads"]), float(row["speedup"])))
 
     os.makedirs(args.output_dir, exist_ok=True)
@@ -60,10 +64,11 @@ def main():
         ax.set_xticks(threads, [str(t) for t in threads])
         ax.minorticks_off()
         ax.set_xlabel("threads")
-        ax.set_ylabel("speedup over serial")
+        ax.set_ylabel(f"speedup over {baselines[graph]}, 1 thread")
         ax.set_ylim(bottom=0)
         n, m = sizes[graph]
-        ax.set_title(f"{graph} ({n:,} vertices, {m:,} edges)", color=INK)
+        where = f"{machines[graph]}: " if machines[graph] else ""
+        ax.set_title(f"{where}{graph} ({n:,} vertices, {m:,} edges)", color=INK)
         ax.grid(color=GRID, linewidth=1)
         ax.set_axisbelow(True)
         for side in ("top", "right"):

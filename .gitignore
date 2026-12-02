@@ -46,5 +46,8 @@ venv/
 # Uncomment if raw results should stay local; keep them tracked if they feed the report.
 # results/
 
+# ---- GraphMat baseline source (fetched by make graphmat) ----
+third_party/
+
 # ---- Local credentials (never commit) ----
 CLAUDE.md

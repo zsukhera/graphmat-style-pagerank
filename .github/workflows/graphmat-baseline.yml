@@ -1,0 +1,117 @@
+# Builds the GraphMat baseline and our variants on two GitHub-hosted Linux
+# machines, checks GraphMat's ranks against ours, runs the test suite, and
+# benchmarks every variant against GraphMat. Results are uploaded as one
+# artifact per machine (results/machines/<machine>/).
+#
+# Hosted runners have 4 vCPUs, so threads go up to 4, and they expose no
+# hardware counters, so perf profiling is not done here.
+name: graphmat-baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      benchmarks:
+        description: "Run the test suite and the benchmarks (off: build and rank checks only)"
+        type: boolean
+        default: true
+  push:
+    branches: [graphmat-baseline]
+    paths:
+      - "baseline/**"
+      - "src/**"
+      - "bench/**"
+      - "tools/**"
+      - "tests/**"
+      - "Makefile"
+      - ".github/workflows/graphmat-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    env:
+      MACHINE: gha-${{ matrix.os }}
+      OUT: results/machines/gha-${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash   # adds -o pipefail, so a failure piped into tee fails the step
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MPICH, Boost serialization, bc
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mpich libboost-serialization-dev bc
+
+      - name: Record the machine
+        run: |
+          mkdir -p "$OUT"
+          { lscpu; echo; free -g; echo; g++ --version | head -1; mpicxx --version | head -1; } | tee "$OUT/machine.txt"
+
+      - name: Python environment
+        run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+
+      - name: Cache graphs
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: graphs-v1-${{ matrix.os }}
+
+      - name: Graphs (email-Enron, rmat-20, soc-LiveJournal1)
+        run: make data data-rmat data-large
+
+      - name: Build our variants and the GraphMat baseline
+        run: |
+          make 2>&1 | tee "$OUT/build.log"
+          make graphmat 2>&1 | tee -a "$OUT/build.log"
+          test -x bin/graphmat/pagerank_graphmat
+
+      # A failed check is recorded but does not stop the benchmarks.
+      - name: GraphMat ranks against ours
+        continue-on-error: true
+        run: |
+          (
+            status=0
+            for g in tests/tiny.txt tests/edge_cases.txt tests/rmat-10.txt data/email-Enron.txt data/rmat-20.txt data/soc-LiveJournal1.txt; do
+              echo "== $g"
+              bin/graphmat/pagerank_graphmat "$g" -t 4 -i 100 -e 0 -o /tmp/gm.txt | grep -E '^(iterations|rank sum)' || status=1
+              bin/pagerank_serial            "$g"      -i 100 -e 0 -o /tmp/se.txt > /dev/null || status=1
+              .venv/bin/python tools/compare_ranks.py /tmp/gm.txt /tmp/se.txt || status=1
+            done
+            exit $status
+          ) 2>&1 | tee "$OUT/graphmat_check.txt"
+
+      # Simulates GraphMat's update rule; it should reproduce graphmat_check.txt.
+      - name: GraphMat's update rule, simulated
+        continue-on-error: true
+        run: |
+          for g in tests/tiny.txt tests/edge_cases.txt tests/rmat-10.txt data/email-Enron.txt data/rmat-20.txt data/soc-LiveJournal1.txt; do
+            .venv/bin/python tools/graphmat_semantics.py "$g"
+          done 2>&1 | tee "$OUT/graphmat_semantics.txt"
+
+      # Push runs have no inputs, so "!= false" runs these on every push.
+      - name: Test suite (every variant against NetworkX and serial)
+        if: inputs.benchmarks != false
+        continue-on-error: true
+        run: THREADS="1 4" tests/run_tests.sh 2>&1 | tee "$OUT/tests.txt" | tail -3
+
+      - name: Benchmarks against GraphMat
+        if: inputs.benchmarks != false
+        run: THREADS="1 2 4" OUT_DIR="$OUT" bench/run_bench.sh
+
+      - name: Plots
+        if: always() && inputs.benchmarks != false
+        run: .venv/bin/python tools/plot_bench.py "$OUT/benchmarks.csv" -o "$OUT" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-gha-${{ matrix.os }}
+          path: results/machines/

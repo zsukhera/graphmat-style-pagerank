@@ -8,6 +8,7 @@
 #   make data-large   download soc-LiveJournal1 (~250 MB compressed)
 #   make data-rmat    generate a 1M-vertex / 16M-edge RMAT graph locally
 #   make bench        time every variant; writes results/benchmarks.txt
+#   make graphmat     fetch and build the baseline: GraphMat's own PageRank
 #   make clean        remove bin/
 
 CXX        ?= g++
@@ -25,7 +26,7 @@ SOURCES := $(wildcard $(SRC_DIR)/*.cpp)
 HEADERS := $(wildcard $(SRC_DIR)/*.h)
 TARGETS := $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%,$(SOURCES))
 
-.PHONY: all debug test bench data data-large data-rmat clean help
+.PHONY: all debug test bench data data-large data-rmat graphmat clean help
 
 all: $(TARGETS)
 ifeq ($(strip $(SOURCES)),)
@@ -75,8 +76,27 @@ $(DATA_DIR)/%.txt:
 	mv $@.part $@
 	rm -f $@.gz.part
 
+# The baseline: the paper authors' GraphMat (BSD licence), pinned to one
+# commit, with its PageRank run through our driver (baseline/). Linux only;
+# needs MPICH and Boost serialization (apt: mpich libboost-serialization-dev).
+# Built with GraphMat's own g++ flags (-O3 -flto -fwhole-program -march=native).
+GRAPHMAT_DIR    := third_party/GraphMat
+GRAPHMAT_COMMIT := a892c3645c71144c9afc5947933a0400356a391c
+MPICXX          ?= mpicxx
+
+graphmat: $(BIN_DIR)/graphmat/pagerank_graphmat
+
+$(GRAPHMAT_DIR)/include/GraphMatRuntime.h:
+	git clone --quiet https://github.com/narayanan2004/GraphMat.git $(GRAPHMAT_DIR)
+	git -C $(GRAPHMAT_DIR) checkout --quiet $(GRAPHMAT_COMMIT)
+
+$(BIN_DIR)/graphmat/pagerank_graphmat: baseline/pagerank_graphmat.cpp $(HEADERS) $(GRAPHMAT_DIR)/include/GraphMatRuntime.h
+	@mkdir -p $(@D)
+	$(MPICXX) -std=c++17 -O3 -flto -fwhole-program -march=native -fopenmp \
+	    -I$(GRAPHMAT_DIR)/include -I$(GRAPHMAT_DIR)/include/GMDP $< -o $@ -lboost_serialization
+
 clean:
 	rm -rf $(BIN_DIR)
 
 help:
-	@sed -n '1,12p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '1,13p' Makefile | sed 's/^# \{0,1\}//'
