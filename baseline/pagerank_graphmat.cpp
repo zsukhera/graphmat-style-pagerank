@@ -19,7 +19,8 @@
 //   initial value 0.3 instead of alpha. On email-Enron, where every vertex has
 //   an in-edge, the ranks agree with ours to float rounding (L1 8e-7); on the
 //   other graphs a simulation of this rule reproduces the measured difference
-//   exactly (results/machines/graphmat_check.txt).
+//   exactly (tools/graphmat_semantics.py; results in
+//   results/machines/<machine>/graphmat_check.txt and graphmat_semantics.txt).
 // - GraphMat computes in float; our variants in double.
 // - With -e 0 it runs exactly -i iterations, like our variants. With -e > 0
 //   it runs until GraphMat's own convergence test passes (every vertex changes

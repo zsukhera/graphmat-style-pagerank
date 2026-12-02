@@ -5,7 +5,7 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-00599C?logo=cplusplus&logoColor=white)
 ![OpenMP](https://img.shields.io/badge/OpenMP-parallel-4c8eda)
 ![SIMD](https://img.shields.io/badge/SIMD-AVX2-7a4cda)
-![Status](https://img.shields.io/badge/status-in%20progress-orange)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
 > Semester project for **Parallel and Distributed Computing**, group PDC G Section, section B: Muhammad Mehdi (23i0048), Zain Sukhera (23i0750), Zaid Bin Umer (23i0671). Selected paper: *GraphMat: High Performance Graph Analytics Made Productive* (paper no. 7). Milestone 3: [technical report](SecG_B_7/GraphMat_Milestone3_Report_Paper7.pdf), [research paper](SecG_B_7/GraphMat_Research_Paper_Paper7.pdf), [slides](SecG_B_7/GraphMat_Milestone3_Slides_Paper7.pptx).
 
@@ -83,7 +83,7 @@ CSR is the only sparse format the code reads. Stages 0–2 use it directly. Stag
 
 ## Evaluation
 
-**Baseline: GraphMat itself.** The reference for every speedup is the paper authors' own code: [GraphMat](https://github.com/narayanan2004/GraphMat) (commit `a892c36`) running its PageRank program. `baseline/pagerank_graphmat.cpp` keeps GraphMat's PageRank and degree programs unchanged and runs them through GraphMat's runtime, on the same graph our loader reads, with the damping set to ours and exactly the same number of iterations. It is timed at every thread count, so each variant is compared with GraphMat at its 1-thread time (speedup) and at the same thread count ("vs base"). GraphMat computes the same PageRank as our code, with two differences: it uses `float`, and it never updates a vertex that has no in-edges (that vertex keeps GraphMat's initial value). On `email-Enron`, where every vertex has an in-edge, its ranks match ours to L1 = 8e-7; on the other graphs a simulation of that one rule reproduces the measured difference to every printed digit ([results/machines/graphmat_check.txt](results/machines/graphmat_check.txt)). Our serial variant remains the correctness reference.
+**Baseline: GraphMat itself.** The reference for every speedup is the paper authors' own code: [GraphMat](https://github.com/narayanan2004/GraphMat) (commit `a892c36`) running its PageRank program. `baseline/pagerank_graphmat.cpp` keeps GraphMat's PageRank and degree programs unchanged and runs them through GraphMat's runtime, on the same graph our loader reads, with the damping set to ours and exactly the same number of iterations. It is timed at every thread count, so each variant is compared with GraphMat at its 1-thread time (speedup) and at the same thread count ("vs base"). GraphMat computes the same PageRank as our code, with two differences: it uses `float`, and it never updates a vertex that has no in-edges (that vertex keeps GraphMat's initial value). On `email-Enron`, where every vertex has an in-edge, its ranks match ours to L1 = 8e-7; on the other graphs a simulation of that one rule (`tools/graphmat_semantics.py`) reproduces the measured difference to every printed digit ([measured](results/machines/gha-ubuntu-24.04/graphmat_check.txt), [simulated](results/machines/gha-ubuntu-24.04/graphmat_semantics.txt)). Our serial variant remains the correctness reference.
 
 **Machines:** every benchmark is run on more than one machine, and each machine's results go to `results/machines/<name>/`; `tools/compare_machines.py` puts them side by side.
 
@@ -105,7 +105,30 @@ The test graphs in `tests/` (`tiny`, `edge_cases`, `rmat-10`) are used for corre
 
 ## Results
 
-> These results use our serial code as the baseline. They will be replaced by runs against the GraphMat baseline on each machine.
+### Against GraphMat, on two machines
+
+GraphMat and our variants ran on two GitHub Actions Linux machines ([workflow](.github/workflows/graphmat-baseline.yml)): an AMD EPYC 9V74 with GCC 13.3 and an Intel Xeon Platinum 8370C with GCC 11.4, each with 2 cores and 4 hardware threads. Per-machine tables and plots: [results/machines/](results/machines/); summary: [results/machines/summary.txt](results/machines/summary.txt).
+
+![Speedup over GraphMat on soc-LiveJournal1, AMD EPYC 9V74](results/machines/gha-ubuntu-24.04/speedup-soc-LiveJournal1.png)
+
+ms per iteration (GraphMat time ÷ ours in brackets):
+
+| Machine | Graph | GraphMat, 1 thread | Our serial | GraphMat, 4 threads | Our fastest, 4 threads |
+|---|---|---|---|---|---|
+| AMD EPYC 9V74 | `email-Enron` | 2.76 | 0.467 (5.92×) | 1.24 | 0.147 (`combined`, 8.41×) |
+| AMD EPYC 9V74 | `rmat-20` | 101 | 35.2 (2.86×) | 45.3 | 10.5 (`ell_scalar`, 4.32×) |
+| AMD EPYC 9V74 | `soc-LiveJournal1` | 541 | 219 (2.46×) | 228 | 77.7 (`dynamic`, 2.94×) |
+| Intel Xeon 8370C | `email-Enron` | 3.43 | 0.587 (5.84×) | 2.02 | 0.227 (`dynamic`, 8.89×) |
+| Intel Xeon 8370C | `rmat-20` | 126 | 47.9 (2.63×) | 62.2 | 27.2 (`ell_scalar`, 2.29×) |
+| Intel Xeon 8370C | `soc-LiveJournal1` | 710 | 227 (3.13×) | 310 | 101 (`dynamic`, 3.07×) |
+
+Our code is faster than GraphMat on both machines, on every graph and at every thread count. GraphMat itself scales 1.7–2.4× from 1 to 4 threads. The paper reports GraphMat within about 1.2× of hand-written code; the gap here is larger, possibly because of GraphMat's per-iteration bookkeeping and because we build it with g++, where its authors used the Intel compiler.
+
+The AVX2 gather depends on the processor: `ell_scalar` ÷ `simd` at 1 thread on `email-Enron` is 1.10 on the lab machine, 0.81 on the AMD machine and 0.32 on the Intel Xeon.
+
+### Scaling to 16 threads and the ablation (lab machine)
+
+These numbers are relative to our serial code; GraphMat has not yet run on this machine.
 
 Benchmark machine: Intel Core i7-14700 (8 P-cores with hyperthreading, 12 E-cores), Ubuntu 26.04, GCC 15.2, `-O3 -march=native -fopenmp`. The published numbers were run with `OMP_PLACES=cores OMP_PROC_BIND=close`, which puts threads 1–8 on one P-core each and threads 9–16 on E-cores. Full tables: [results/benchmarks.txt](results/benchmarks.txt); summary with the sweeps and the `perf` table: [results/linux_check_results.txt](results/linux_check_results.txt).
 
@@ -149,9 +172,10 @@ The scaling curves are compared with GraphMat's PageRank trend (its Fig. 5a) in 
 - [x] `perf` profiling on `soc-LiveJournal1` at 1 and 16 threads
 - [x] Final report (Milestone 3), first version against the serial baseline
 - [x] GraphMat baseline: the paper's PageRank run through our driver (`make graphmat`)
-- [ ] Build and check the GraphMat baseline on Linux (its ranks against ours)
-- [ ] Benchmarks against GraphMat on at least two machines
-- [ ] Report, paper, slides and this README updated with the GraphMat comparison
+- [x] Build and check the GraphMat baseline on Linux (its ranks against ours)
+- [x] Benchmarks against GraphMat on two machines (GitHub Actions, up to 4 threads)
+- [x] Report, paper, slides and this README updated with the GraphMat comparison
+- [ ] GraphMat on the lab machine: 1–16 threads and `perf` counters
 
 ## Scope
 
