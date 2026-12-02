@@ -1,0 +1,11 @@
+mkdir -p bin
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_combined.cpp -o bin/pagerank_combined 
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_dynamic.cpp -o bin/pagerank_dynamic 
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_ell_scalar.cpp -o bin/pagerank_ell_scalar 
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_serial.cpp -o bin/pagerank_serial 
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_simd.cpp -o bin/pagerank_simd 
+g++ -std=c++17 -O3 -march=native -fopenmp -Wall -Wextra src/pagerank_static.cpp -o bin/pagerank_static 
+git clone --quiet https://github.com/narayanan2004/GraphMat.git third_party/GraphMat
+git -C third_party/GraphMat checkout --quiet a892c3645c71144c9afc5947933a0400356a391c
+mpicxx -std=c++17 -O3 -flto -fwhole-program -march=native -fopenmp \
+    -Ithird_party/GraphMat/include -Ithird_party/GraphMat/include/GMDP baseline/pagerank_graphmat.cpp -o bin/graphmat/pagerank_graphmat -lboost_serialization

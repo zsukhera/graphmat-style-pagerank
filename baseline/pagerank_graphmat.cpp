@@ -12,10 +12,14 @@
 // - Same graph: our loader (duplicate edges removed, self-loops kept) builds
 //   the edge list, so GraphMat and our variants see identical edges.
 // - Same damping: GraphMat's update is alpha + (1 - alpha) * sum, so alpha is
-//   set to 1 - d. With no dangling vertices its ranks are N times ours.
-//   GraphMat does not redistribute the rank of dangling vertices, so on graphs
-//   that have them the ranks differ slightly; tools/compare_ranks.py checks
-//   that the order of the vertices agrees.
+//   set to 1 - d. Its fixed point is a constant multiple of ours (our
+//   dangling-rank term only rescales it), so after normalization the ranks
+//   are the same, with one exception: GraphMat applies the update only to
+//   vertices that receive a message, so a vertex with no in-edges keeps its
+//   initial value 0.3 instead of alpha. On email-Enron, where every vertex has
+//   an in-edge, the ranks agree with ours to float rounding (L1 8e-7); on the
+//   other graphs a simulation of this rule reproduces the measured difference
+//   exactly (results/machines/graphmat_check.txt).
 // - GraphMat computes in float; our variants in double.
 // - With -e 0 it runs exactly -i iterations, like our variants. With -e > 0
 //   it runs until GraphMat's own convergence test passes (every vertex changes

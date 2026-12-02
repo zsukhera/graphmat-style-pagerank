@@ -4,12 +4,13 @@
     compare_ranks.py ranks_graphmat.txt ranks_serial.txt [--top 100]
 
 Used for the GraphMat baseline, whose ranks cannot match ours to 1e-6: it
-computes in float and does not redistribute the rank of dangling vertices,
-while our variants use double and spread that rank over all vertices. Both
-files are normalized to sum to 1, then this prints the L1 distance, the
-Spearman rank correlation, and how many of the top-k vertices the two
-files share. On a graph without dangling vertices the two computations are
-the same, so the L1 distance should be at float rounding level.
+computes in float, and it never updates a vertex that has no in-edges (that
+vertex keeps GraphMat's initial value), while our variants use double and
+update every vertex. Both files are normalized to sum to 1, then this prints
+the L1 distance, the Spearman rank correlation, and how many of the top-k
+vertices the two files share. On a graph where every vertex has an in-edge
+the two computations are the same, so the L1 distance is at float rounding
+level.
 
 A ranks file has one "vertex rank" line per vertex, as written by -o.
 Exit status: 0 = the top-k sets agree in at least 90% of their vertices and

@@ -1,0 +1,19 @@
+machine          graph              threads  baseline ms/it best variant       ms/it  x faster
+gha-ubuntu-22.04 email-Enron              1           3.428 ell_scalar         0.290     11.82
+gha-ubuntu-22.04 email-Enron              2           2.202 ell_scalar         0.232      9.49
+gha-ubuntu-22.04 email-Enron              4           2.019 dynamic            0.227      8.89
+gha-ubuntu-22.04 rmat-20                  1         125.875 ell_scalar        42.300      2.98
+gha-ubuntu-22.04 rmat-20                  2          67.739 ell_scalar        20.674      3.28
+gha-ubuntu-22.04 rmat-20                  4          62.230 ell_scalar        27.219      2.29
+gha-ubuntu-22.04 soc-LiveJournal1         1         710.168 ell_scalar       223.501      3.18
+gha-ubuntu-22.04 soc-LiveJournal1         2         368.721 dynamic          112.327      3.28
+gha-ubuntu-22.04 soc-LiveJournal1         4         309.548 dynamic          100.789      3.07
+gha-ubuntu-24.04 email-Enron              1           2.763 ell_scalar         0.238     11.61
+gha-ubuntu-24.04 email-Enron              2           1.520 combined           0.166      9.16
+gha-ubuntu-24.04 email-Enron              4           1.237 combined           0.147      8.41
+gha-ubuntu-24.04 rmat-20                  1         100.745 simd              30.980      3.25
+gha-ubuntu-24.04 rmat-20                  2          53.671 simd              14.102      3.81
+gha-ubuntu-24.04 rmat-20                  4          45.331 ell_scalar        10.493      4.32
+gha-ubuntu-24.04 soc-LiveJournal1         1         540.601 ell_scalar       203.381      2.66
+gha-ubuntu-24.04 soc-LiveJournal1         2         290.236 dynamic          101.763      2.85
+gha-ubuntu-24.04 soc-LiveJournal1         4         228.048 dynamic           77.663      2.94

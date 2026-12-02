@@ -9,6 +9,11 @@ name: graphmat-baseline
 
 on:
   workflow_dispatch:
+    inputs:
+      benchmarks:
+        description: "Run the test suite and the benchmarks (off: build and rank checks only)"
+        type: boolean
+        default: true
   push:
     branches: [graphmat-baseline]
     paths:
@@ -83,15 +88,26 @@ jobs:
             exit $status
           ) 2>&1 | tee "$OUT/graphmat_check.txt"
 
+      # Simulates GraphMat's update rule; it should reproduce graphmat_check.txt.
+      - name: GraphMat's update rule, simulated
+        continue-on-error: true
+        run: |
+          for g in tests/tiny.txt tests/edge_cases.txt tests/rmat-10.txt data/email-Enron.txt data/rmat-20.txt data/soc-LiveJournal1.txt; do
+            .venv/bin/python tools/graphmat_semantics.py "$g"
+          done 2>&1 | tee "$OUT/graphmat_semantics.txt"
+
+      # Push runs have no inputs, so "!= false" runs these on every push.
       - name: Test suite (every variant against NetworkX and serial)
+        if: inputs.benchmarks != false
         continue-on-error: true
         run: THREADS="1 4" tests/run_tests.sh 2>&1 | tee "$OUT/tests.txt" | tail -3
 
       - name: Benchmarks against GraphMat
+        if: inputs.benchmarks != false
         run: THREADS="1 2 4" OUT_DIR="$OUT" bench/run_bench.sh
 
       - name: Plots
-        if: always()
+        if: always() && inputs.benchmarks != false
         run: .venv/bin/python tools/plot_bench.py "$OUT/benchmarks.csv" -o "$OUT" || true
 
       - uses: actions/upload-artifact@v4
