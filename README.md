@@ -89,7 +89,7 @@ CSR is the only sparse format the code reads. Stages 0–2 use it directly. Stag
 
 **Correctness:** each parallel variant's converged PageRank vector is compared against the serial baseline and against [NetworkX `pagerank`](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html). The pass criterion is an L1 distance below `1e-6`. All 147 checks pass on Linux: every variant at 1, 3 and 16 threads on the three test graphs and `email-Enron`, plus a check against serial on `soc-LiveJournal1` (too large for NetworkX), where the largest L1 distance is 6.6e-15.
 
-**Performance:** wall-clock time of the iteration loop and speedup (serial ÷ parallel) at 1, 2, 4, 8 and 16 threads for every variant. Each point is the median of 10 runs of 20 fixed iterations.
+**Performance:** wall-clock time of the iteration loop for GraphMat and every variant, at 1, 2, 4, 8 and 16 threads on the lab machine and at 1, 2 and 4 on the cloud machines. Each point is the median of 10 runs of 20 fixed iterations.
 
 **Profiling:** `perf stat` counts of instructions, cycles, cache misses and stall cycles per iteration, in the style of the paper's Fig. 6.
 
@@ -105,55 +105,64 @@ The test graphs in `tests/` (`tiny`, `edge_cases`, `rmat-10`) are used for corre
 
 ## Results
 
-### Against GraphMat, on two machines
+### Against GraphMat, on three machines
 
-GraphMat and our variants ran on two GitHub Actions Linux machines ([workflow](.github/workflows/graphmat-baseline.yml)): an AMD EPYC 9V74 with GCC 13.3 and an Intel Xeon Platinum 8370C with GCC 11.4, each with 2 cores and 4 hardware threads. Per-machine tables and plots: [results/machines/](results/machines/); summary: [results/machines/summary.txt](results/machines/summary.txt).
+GraphMat and our variants ran on three Linux machines. The lab machine is an Intel Core i7-14700 (8 P-cores with hyperthreading, 12 E-cores) with Ubuntu 26.04 and GCC 15.2, measured at 1–16 threads with `OMP_PLACES=cores OMP_PROC_BIND=close`, which puts threads 1–8 on one P-core each and threads 9–16 on E-cores. The other two are GitHub Actions machines ([workflow](.github/workflows/graphmat-baseline.yml)): an AMD EPYC 9V74 with GCC 13.3 and an Intel Xeon Platinum 8370C with GCC 11.4, each with 2 cores and 4 hardware threads. Per-machine tables and plots: [results/machines/](results/machines/); summary: [results/machines/summary.txt](results/machines/summary.txt).
 
-![Speedup over GraphMat on soc-LiveJournal1, AMD EPYC 9V74](results/machines/gha-ubuntu-24.04/speedup-soc-LiveJournal1.png)
+![Speedup over GraphMat on soc-LiveJournal1, lab machine](results/machines/lab-i7-14700/speedup-soc-LiveJournal1.png)
 
-ms per iteration (GraphMat time ÷ ours in brackets):
+Lab-machine plots for the other graphs: [email-Enron](results/machines/lab-i7-14700/speedup-email-Enron.png), [rmat-20](results/machines/lab-i7-14700/speedup-rmat-20.png).
 
-| Machine | Graph | GraphMat, 1 thread | Our serial | GraphMat, 4 threads | Our fastest, 4 threads |
+ms per iteration (GraphMat time ÷ ours in brackets), at 1 thread and at each machine's highest thread count:
+
+| Machine | Graph | GraphMat, 1 thread | Our serial | GraphMat, all threads | Our fastest, all threads |
 |---|---|---|---|---|---|
-| AMD EPYC 9V74 | `email-Enron` | 2.76 | 0.467 (5.92×) | 1.24 | 0.147 (`combined`, 8.41×) |
-| AMD EPYC 9V74 | `rmat-20` | 101 | 35.2 (2.86×) | 45.3 | 10.5 (`ell_scalar`, 4.32×) |
-| AMD EPYC 9V74 | `soc-LiveJournal1` | 541 | 219 (2.46×) | 228 | 77.7 (`dynamic`, 2.94×) |
-| Intel Xeon 8370C | `email-Enron` | 3.43 | 0.587 (5.84×) | 2.02 | 0.227 (`dynamic`, 8.89×) |
-| Intel Xeon 8370C | `rmat-20` | 126 | 47.9 (2.63×) | 62.2 | 27.2 (`ell_scalar`, 2.29×) |
-| Intel Xeon 8370C | `soc-LiveJournal1` | 710 | 227 (3.13×) | 310 | 101 (`dynamic`, 3.07×) |
+| Intel Core i7-14700, 16 threads | `email-Enron` | 1.88 | 0.309 (6.07×) | 0.510 | 0.075 (`dynamic`, 6.80×) |
+| Intel Core i7-14700, 16 threads | `rmat-20` | 67.5 | 24.1 (2.80×) | 7.93 | 2.92 (`dynamic`, 2.72×) |
+| Intel Core i7-14700, 16 threads | `soc-LiveJournal1` | 370 | 117 (3.16×) | 38.4 | 17.6 (`combined`, 2.18×) |
+| AMD EPYC 9V74, 4 threads | `email-Enron` | 2.76 | 0.467 (5.92×) | 1.24 | 0.147 (`combined`, 8.41×) |
+| AMD EPYC 9V74, 4 threads | `rmat-20` | 101 | 35.2 (2.86×) | 45.3 | 10.5 (`ell_scalar`, 4.32×) |
+| AMD EPYC 9V74, 4 threads | `soc-LiveJournal1` | 541 | 219 (2.46×) | 228 | 77.7 (`dynamic`, 2.94×) |
+| Intel Xeon 8370C, 4 threads | `email-Enron` | 3.43 | 0.587 (5.84×) | 2.02 | 0.227 (`dynamic`, 8.89×) |
+| Intel Xeon 8370C, 4 threads | `rmat-20` | 126 | 47.9 (2.63×) | 62.2 | 27.2 (`ell_scalar`, 2.29×) |
+| Intel Xeon 8370C, 4 threads | `soc-LiveJournal1` | 710 | 227 (3.13×) | 310 | 101 (`dynamic`, 3.07×) |
 
-Our code is faster than GraphMat on both machines, on every graph and at every thread count. GraphMat itself scales 1.7–2.4× from 1 to 4 threads. The paper reports GraphMat within about 1.2× of hand-written code; the gap here is larger, possibly because of GraphMat's per-iteration bookkeeping and because we build it with g++, where its authors used the Intel compiler.
+Our code is faster than GraphMat on all three machines, on every graph and at every thread count: 2.2–15.3× for our fastest variant at the same thread count, and 2.5–6.1× for our serial loop against single-threaded GraphMat. GraphMat scales better than our code. On the lab machine it speeds up 9.6× on `soc-LiveJournal1` and 8.5× on `rmat-20` from 1 to 16 threads, so our lead on `soc-LiveJournal1` shrinks from 3.9× at 1 thread to 2.2× at 16. The paper reports GraphMat within about 1.2× of hand-written code; the gap here is larger. The counters below show where it comes from; we also build GraphMat with g++, where its authors used the Intel compiler.
 
-The AVX2 gather depends on the processor: `ell_scalar` ÷ `simd` at 1 thread on `email-Enron` is 1.10 on the lab machine, 0.81 on the AMD machine and 0.32 on the Intel Xeon.
+### Hardware counters: GraphMat against our code (lab machine)
+
+`perf stat` counts per iteration on `soc-LiveJournal1` at 1 thread, in millions ([all rows](results/machines/lab-i7-14700/perf.csv)):
+
+| Code | Instructions | Cycles | IPC | Stall cycles | L3-miss stalls |
+|---|---|---|---|---|---|
+| GraphMat | 5,579.7 | 1,961.6 | 2.85 | 380.3 | 26.9 |
+| `static` | 500.3 | 562.4 | 0.89 | 317.6 | 239.7 |
+| `simd` | 250.0 | 507.8 | 0.49 | 350.9 | 267.7 |
+| `combined` | 250.0 | 507.5 | 0.49 | 349.2 | 268.8 |
+
+GraphMat executes 11× the instructions of our CSR loop (about 81 per edge against 7) and runs them at 2.85 per cycle, so it needs 3.5× the cycles. It loses a ninth as many cycles to L3 misses as our variants do. Our kernels are bound by memory latency and GraphMat by instruction count.
 
 ### Scaling to 16 threads and the ablation (lab machine)
 
-These numbers are relative to our serial code; GraphMat has not yet run on this machine.
+Speedup at 8 / 16 threads: GraphMat over its own 1-thread time, our variants over our serial code. Full tables: [results/machines/lab-i7-14700/benchmarks.txt](results/machines/lab-i7-14700/benchmarks.txt).
 
-Benchmark machine: Intel Core i7-14700 (8 P-cores with hyperthreading, 12 E-cores), Ubuntu 26.04, GCC 15.2, `-O3 -march=native -fopenmp`. The published numbers were run with `OMP_PLACES=cores OMP_PROC_BIND=close`, which puts threads 1–8 on one P-core each and threads 9–16 on E-cores. Full tables: [results/benchmarks.txt](results/benchmarks.txt); summary with the sweeps and the `perf` table: [results/linux_check_results.txt](results/linux_check_results.txt).
-
-![Speedup on soc-LiveJournal1](results/speedup-soc-LiveJournal1.png)
-
-Plots for the other graphs: [email-Enron](results/speedup-email-Enron.png), [rmat-20](results/speedup-rmat-20.png).
-
-Speedup over serial at 8 / 16 threads:
-
-| Variant | `email-Enron` | `rmat-20` | `soc-LiveJournal1` |
+| Code | `email-Enron` | `rmat-20` | `soc-LiveJournal1` |
 |---|---|---|---|
-| `static` | 2.94 / 3.06 | 6.97 / 5.87 | 2.53 / 3.71 |
-| `dynamic` | 4.54 / 3.81 | 7.10 / **8.95** | 5.52 / 6.27 |
-| `ell_scalar` | 3.51 / 3.15 | 7.53 / 5.64 | 2.75 / 3.72 |
-| `simd` | 3.77 / 3.40 | 8.03 / 5.74 | 2.92 / 3.94 |
-| `combined` | **5.15** / 2.21 | 7.02 / 8.07 | 6.08 / **6.35** |
+| GraphMat | 3.93 / 3.68 | 6.08 / 8.51 | 7.61 / 9.63 |
+| `static` | 2.97 / 3.09 | 6.14 / 5.58 | 2.45 / 3.42 |
+| `dynamic` | 4.68 / 4.12 | 6.23 / **8.25** | 5.22 / 6.44 |
+| `ell_scalar` | 3.47 / 3.19 | 6.92 / 5.31 | 2.96 / 3.95 |
+| `simd` | 3.81 / 3.36 | 7.66 / 4.98 | 3.09 / 4.21 |
+| `combined` | **5.33** / 2.21 | 7.69 / 7.59 | 6.42 / **6.63** |
 
 Answers to the research questions:
 
-1. **Load balancing is the largest effect.** `dynamic` is up to 2.46× faster than `static` on `soc-LiveJournal1` and 1.54× on `email-Enron`. Under the static schedule the heaviest thread holds 4.1× (LiveJournal) and 6.5× (Enron) the mean edge count at 16 threads. On `rmat-20`, where that ratio is 1.07, the two schedules are equal up to 8 threads; the 1.53× gap at 16 threads comes from the slower E-cores, which the static schedule cannot work around.
-2. **SIMD adds 5–8% on its own** (−1% to +10% over the `ell_scalar` control). The layout change does more at low thread counts: 2.3× over CSR on `email-Enron` at 1 thread.
-3. **"Fewer instructions" holds, "fewer stalls" does not.** On `soc-LiveJournal1` the ELLPACK layout cuts instructions per iteration by 32% and AVX2 by a further 26% (500 M to 250 M), but stall cycles stay at 331–354 M, and 75–80% of them wait on L3 misses. The kernel is bound by memory latency.
-4. **Scaling stops short of the paper's.** The best speedups are 8.95× (`rmat-20`), 6.35× (`soc-LiveJournal1`) and 5.15× (`email-Enron`, 8 threads), against GraphMat's reported 13–15× on 24 cores. Every variant flattens between 8 and 16 threads, where the E-cores come in. On `email-Enron` an iteration takes about 0.1 ms, so at 16 threads fork/join overhead and the slower E-cores dominate.
+1. **Load balancing is the largest effect among our variants.** `dynamic` is up to 2.13× faster than `static` on `soc-LiveJournal1` and 1.58× on `email-Enron` (both at 8 threads). Under the static schedule the heaviest thread holds 4.1× (LiveJournal) and 6.5× (Enron) the mean edge count at 16 threads. On `rmat-20`, where that ratio is 1.07, the two schedules are within 6% of each other from 2 to 8 threads; the 1.48× gap at 16 threads likely comes from the slower E-cores, which the static schedule cannot work around.
+2. **SIMD's gain depends on the processor.** `ell_scalar` ÷ `simd` at 1 thread is 1.05–1.10 on the lab machine; on `email-Enron` it is 0.81 on the AMD machine and 0.32 on the Intel Xeon. The layout change does more at low thread counts: 2.3× over CSR on `email-Enron` at 1 thread.
+3. **Against hand-written code, "fewer instructions" reverses and "fewer stalls" holds.** GraphMat executes 11× our instructions but stalls far less on L3 misses (table above). Within our variants the ELLPACK layout and AVX2 halve the instructions (500 M to 250 M per iteration), yet cycles fall only 10%, because 240–269 M cycles per iteration wait on L3 misses.
+4. **Scaling stops short of the paper's.** Our best speedups over our serial code are 8.25× (`rmat-20`), 6.63× (`soc-LiveJournal1`) and 5.33× (`email-Enron`, 8 threads). GraphMat itself reaches 8.51× and 9.63× on the two large graphs on this machine, against its reported 13–15× on 24 cores. On `email-Enron` an iteration takes about 0.1 ms, so at 16 threads fork/join overhead and the slower E-cores dominate.
 
-The scaling curves are compared with GraphMat's PageRank trend (its Fig. 5a) in the report as a **qualitative** reference only, since absolute runtimes aren't comparable across hardware.
+An earlier run of our variants on the lab machine, against our serial code, has the partitions-per-thread sweep and the counters for all six variants: [results/benchmarks.txt](results/benchmarks.txt), [results/linux_check_results.txt](results/linux_check_results.txt), [results/perf.csv](results/perf.csv).
 
 ## Roadmap
 
@@ -175,7 +184,7 @@ The scaling curves are compared with GraphMat's PageRank trend (its Fig. 5a) in 
 - [x] Build and check the GraphMat baseline on Linux (its ranks against ours)
 - [x] Benchmarks against GraphMat on two machines (GitHub Actions, up to 4 threads)
 - [x] Report, paper, slides and this README updated with the GraphMat comparison
-- [ ] GraphMat on the lab machine: 1–16 threads and `perf` counters
+- [x] GraphMat on the lab machine: 1–16 threads and `perf` counters
 
 ## Scope
 
@@ -348,6 +357,8 @@ python tools/compare_ranks.py ranks_graphmat.txt ranks_serial.txt   # rank order
 export OMP_PLACES=cores OMP_PROC_BIND=close
 MACHINE=<name> OUT_DIR=results/machines/<name> bench/run_bench.sh
 python tools/compare_machines.py results/machines/*/benchmarks.csv
+# hardware counters for GraphMat and three of our variants (native Linux only)
+VARIANTS="graphmat/pagerank_graphmat pagerank_static pagerank_simd pagerank_combined" \nEVENTS="instructions,cycles,cache-references,cache-misses,cycle_activity.stalls_total,cycle_activity.stalls_l3_miss" \n    OUT_DIR=results/machines/<name> bench/run_perf.sh data/soc-LiveJournal1.txt
 ```
 
 The GraphMat binary checks on every run that its degree program finds the same out-degree for every vertex as our loader, and stops with an error otherwise. It is a single-process MPI program, so it runs without `mpirun`.
@@ -386,9 +397,9 @@ requirements.txt    Python packages for the correctness checks and plots
 
 | Member | Work |
 |---|---|
-| Muhammad Mehdi (23i0048) | Parallel kernels: Stage 2 dynamic scheduling with over-partitioning; Stage 3 sliced ELLPACK layout, scalar control variant and AVX2 gather kernel; Stage 4 combined variant; implementation plan; sanitizer and gather-instruction checks |
-| Zain Sukhera (23i0750) | Foundation and validation: repository, Makefile, setup script, dataset downloads; graph loader and CSR builder; serial baseline; Stage 1 static variant; correctness harness; Linux validation (GCC 13.3, 15.2) and the benchmark-machine runs |
-| Zaid Bin Umer (23i0671) | Measurement and analysis: benchmark and `perf` scripts; edge-balance, ELLPACK-padding and plotting tools; partitions-per-thread sweep; analysis of results and hardware counters; final report, research paper and slides |
+| Muhammad Mehdi (23i0048) | Parallel kernels: Stage 2 dynamic scheduling with over-partitioning; Stage 3 sliced ELLPACK layout, scalar control variant and AVX2 gather kernel; Stage 4 combined variant; implementation plan; GraphMat baseline driver and the cloud-machine runs; sanitizer and gather-instruction checks |
+| Zain Sukhera (23i0750) | Foundation and validation: repository, Makefile, setup script, dataset downloads; graph loader and CSR builder; serial variant; Stage 1 static variant; correctness harness; Linux validation (GCC 13.3, 15.2); the first lab-machine runs; comparison of GraphMat's ranks with ours and the simulation of its update rule |
+| Zaid Bin Umer (23i0671) | Measurement and analysis: benchmark and `perf` scripts; edge-balance, ELLPACK-padding and plotting tools; partitions-per-thread sweep; GraphMat runs and hardware counters on the lab machine and the analysis of the results; final report, research paper and slides |
 
 All three members analysed the paper and wrote the Milestone 2 proposal and slides together.
 

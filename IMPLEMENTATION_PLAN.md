@@ -1,6 +1,6 @@
 # Implementation plan: GraphMat as the baseline
 
-The baseline is the paper's own implementation, GraphMat, instead of our serial code. Every variant is compared with GraphMat at the same thread count, on more than one machine. Proposal: `SecG_B_7/GraphMat_Proposal_Paper7.pdf`.
+The baseline is the paper's own implementation, GraphMat, instead of our serial code. Every variant is compared with GraphMat at the same thread count, on three machines. Proposal: `SecG_B_7/GraphMat_Proposal_Paper7.pdf`.
 
 ## How GraphMat relates to our code
 
@@ -19,14 +19,16 @@ GraphMat's fixed point is a constant multiple of ours, so the normalized ranks w
 
 - `make graphmat` fetches and builds GraphMat at the pinned commit; `run_bench.sh` uses it as the baseline when built.
 - GitHub Actions (`.github/workflows/graphmat-baseline.yml`) builds and runs everything on two Linux machines: an AMD EPYC 9V74 (GCC 13.3) and an Intel Xeon Platinum 8370C (GCC 11.4), 2 cores and 4 threads each. Results, with tests (98 of 98 on each), rank checks, benchmarks at 1, 2 and 4 threads and plots: `results/machines/gha-ubuntu-24.04/`, `results/machines/gha-ubuntu-22.04/`, `results/machines/summary.txt`.
-- Our code is faster than GraphMat on both machines at every thread count: our serial loop 2.5–5.9× at 1 thread, our fastest variant 2.3–11.8× at equal thread counts.
+- The lab machine (Intel Core i7-14700, GCC 15.2) ran the same benchmark at 1 to 16 threads, and `perf` counters for GraphMat and three of our variants on `soc-LiveJournal1`: `results/machines/lab-i7-14700/`.
+- Our code is faster than GraphMat on all three machines at every thread count: our serial loop 2.5–6.1× at 1 thread, our fastest variant 2.2–15.3× at equal thread counts.
+- GraphMat scales better than our code (9.6× against 6.6× on `soc-LiveJournal1` at 16 threads). The counters show why: it executes 11× the instructions of our CSR loop per iteration and loses a ninth as many cycles to L3 misses.
 - Report, research paper, slides and README use these results.
 
 The workflow runs on every push to `graphmat-baseline` that changes code. Starting it by hand with `benchmarks` off runs only the build and the rank checks (a few minutes).
 
-## Left: GraphMat on the lab machine
+## The lab-machine run
 
-The cloud machines stop at 4 threads and expose no hardware counters. The lab machine (Intel Core i7-14700, 20 cores) gives the 16-thread comparison and GraphMat's `perf` counters, which test the paper's "fewer instructions, fewer stalls" claim against GraphMat itself. Ask Zain for the login; the project folder there is `~/graphmat-style-pagerank`.
+The cloud machines stop at 4 threads and expose no hardware counters, so the 16-thread comparison and GraphMat's `perf` counters come from the lab machine (Intel Core i7-14700, 20 cores). The commands for that run:
 
 ```bash
 cd ~/graphmat-style-pagerank
@@ -48,13 +50,14 @@ git commit -m "Lab machine: benchmarks and perf against GraphMat"
 git push
 ```
 
-Then add the lab results to the report (Section 7.2 and Table 3), the paper (Section VI.A), the slides (slide 5) and the README, and rebuild the submission ZIP.
+Nothing is left to run. The report, paper, slides and README include the lab results.
 
 ## Risks
 
 - **GraphMat was built with g++.** Its authors used the Intel compiler with inter-procedural optimization; part of the gap between GraphMat and our code may come from that. Say so wherever the comparison is quoted.
 - **Cloud machines are shared virtual machines.** Medians of 10 runs are reported, with the fastest and slowest run next to each.
-- **SIMD is machine dependent.** The AVX2 gather gains up to 10% on the lab machine and loses up to 3× on the Intel Xeon cloud machine; the cause on the cloud machine is not known.
+- **SIMD is machine dependent.** The AVX2 gather gains 5 to 10% at 1 thread on the lab machine and loses up to 3× on the Intel Xeon cloud machine; the cause on the cloud machine is not known.
+- **The lab processor is hybrid.** Threads 9 to 16 run on efficiency cores, so 16-thread points mix graph skew with two kinds of cores, and stall counters exist only on performance cores.
 
 ## Reference for the ELLPACK layout
 
