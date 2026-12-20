@@ -1,0 +1,1183 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "authors": [
+        "Narayanan Sundaram",
+        "Nadathur Satish",
+        "Md Mostofa Ali Patwary",
+        "Subramanya R. Dulloor",
+        "Michael J. Anderson",
+        "Satya Gautam Vadlamudi",
+        "Dipankar Das",
+        "Pradeep Dubey"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E001",
+      "identifiers": {
+        "doi": "10.14778/2809974.2809983",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proceedings of the VLDB Endowment 8(11), pp. 1214-1225",
+      "source_type": "journal_article",
+      "title": "GraphMat: High performance graph analytics made productive",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2015
+    },
+    {
+      "authors": [
+        "Nadathur Satish",
+        "Narayanan Sundaram",
+        "Md. Mostofa Ali Patwary",
+        "Jiwon Seo",
+        "Jongsoo Park",
+        "M. Amber Hassaan",
+        "Shubho Sengupta",
+        "Zhaoming Yin",
+        "Pradeep Dubey"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E002",
+      "identifiers": {
+        "doi": "10.1145/2588555.2610518",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM SIGMOD International Conference on Management of Data, pp. 979-990",
+      "source_type": "conference_paper",
+      "title": "Navigating the maze of graph analytics frameworks using massive graph datasets",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2014
+    },
+    {
+      "authors": [
+        "Moritz Kreutzer",
+        "Georg Hager",
+        "Gerhard Wellein",
+        "Holger Fehske",
+        "Alan R. Bishop"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E003",
+      "identifiers": {
+        "doi": "10.1137/130930352",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "SIAM Journal on Scientific Computing 36(5), pp. C401-C423",
+      "source_type": "journal_article",
+      "title": "A unified sparse matrix data format for efficient general sparse matrix-vector multiplication on modern processors with wide SIMD units",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2014
+    },
+    {
+      "authors": [
+        "Deepayan Chakrabarti",
+        "Yiping Zhan",
+        "Christos Faloutsos"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E004",
+      "identifiers": {
+        "doi": "10.1137/1.9781611972740.43",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. SIAM International Conference on Data Mining, pp. 442-446",
+      "source_type": "conference_paper",
+      "title": "R-MAT: A recursive model for graph mining",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2004
+    },
+    {
+      "authors": [
+        "Jure Leskovec",
+        "Andrej Krevl"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E005",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "http://snap.stanford.edu/data"
+      },
+      "locator": "Stanford Network Analysis Project; dataset pages email-Enron and soc-LiveJournal1",
+      "source_type": "dataset",
+      "title": "SNAP Datasets: Stanford large network dataset collection",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2014
+    },
+    {
+      "authors": [
+        "Aric A. Hagberg",
+        "Daniel A. Schult",
+        "Pieter J. Swart"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E006",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://networkx.org"
+      },
+      "locator": "Proc. 7th Python in Science Conference (SciPy 2008), pp. 11-15",
+      "source_type": "conference_paper",
+      "title": "Exploring network structure, dynamics, and function using NetworkX",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2008
+    },
+    {
+      "authors": [
+        "Lawrence Page",
+        "Sergey Brin",
+        "Rajeev Motwani",
+        "Terry Winograd"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E007",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "http://ilpubs.stanford.edu:8090/422/"
+      },
+      "locator": "Technical Report 1999-66, Stanford InfoLab",
+      "source_type": "report",
+      "title": "The PageRank citation ranking: Bringing order to the web",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 1999
+    },
+    {
+      "authors": [
+        "Narayanan Sundaram"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E008",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/narayanan2004/GraphMat"
+      },
+      "locator": "Commit a892c36: the PageRank and Degree vertex programs and the SpMSpV kernel",
+      "source_type": "software",
+      "title": "GraphMat source code",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2015
+    },
+    {
+      "authors": [
+        "Aydın Buluç",
+        "John R. Gilbert"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E009",
+      "identifiers": {
+        "doi": "10.1109/IPDPS.2008.4536313",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. IEEE International Symposium on Parallel and Distributed Processing, pp. 1-11",
+      "source_type": "conference_paper",
+      "title": "On the representation and multiplication of hypersparse matrices",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2008
+    },
+    {
+      "authors": [
+        "Yucheng Low",
+        "Danny Bickson",
+        "Joseph Gonzalez",
+        "Carlos Guestrin",
+        "Aapo Kyrola",
+        "Joseph M. Hellerstein"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E010",
+      "identifiers": {
+        "doi": "10.14778/2212351.2212354",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proceedings of the VLDB Endowment 5(8), pp. 716-727",
+      "source_type": "journal_article",
+      "title": "Distributed GraphLab: A framework for machine learning and data mining in the cloud",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2012
+    },
+    {
+      "authors": [
+        "Aydın Buluç",
+        "John R Gilbert"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E011",
+      "identifiers": {
+        "doi": "10.1177/1094342011403516",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "International Journal of High Performance Computing Applications 25(4), pp. 496-509",
+      "source_type": "journal_article",
+      "title": "The Combinatorial BLAS: Design, implementation, and applications",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2011
+    },
+    {
+      "authors": [
+        "Donald Nguyen",
+        "Andrew Lenharth",
+        "Keshav Pingali"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E012",
+      "identifiers": {
+        "doi": "10.1145/2517349.2522739",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM Symposium on Operating Systems Principles, pp. 456-471",
+      "source_type": "conference_paper",
+      "title": "A lightweight infrastructure for graph analytics",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2013
+    },
+    {
+      "authors": [
+        "Samuel Williams",
+        "Leonid Oliker",
+        "Richard Vuduc",
+        "John Shalf",
+        "Katherine Yelick",
+        "James Demmel"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E013",
+      "identifiers": {
+        "doi": "10.1145/1362622.1362674",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM/IEEE Conference on Supercomputing, pp. 1-12",
+      "source_type": "conference_paper",
+      "title": "Optimization of sparse matrix-vector multiplication on emerging multicore platforms",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2007
+    },
+    {
+      "authors": [
+        "Grzegorz Malewicz",
+        "Matthew H. Austern",
+        "Aart J.C Bik",
+        "James C. Dehnert",
+        "Ilan Horn",
+        "Naty Leiser",
+        "Grzegorz Czajkowski"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E014",
+      "identifiers": {
+        "doi": "10.1145/1807167.1807184",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM SIGMOD International Conference on Management of Data, pp. 135-146",
+      "source_type": "conference_paper",
+      "title": "Pregel: A system for large-scale graph processing",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2010
+    },
+    {
+      "authors": [
+        "Julian Shun",
+        "Guy E. Blelloch"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E015",
+      "identifiers": {
+        "doi": "10.1145/2442516.2442530",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming, pp. 135-146",
+      "source_type": "conference_paper",
+      "title": "Ligra: A lightweight graph processing framework for shared memory",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2013
+    },
+    {
+      "authors": [
+        "Scott Beamer",
+        "Krste Asanović",
+        "David Patterson"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E016",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://arxiv.org/abs/1508.03619"
+      },
+      "locator": "arXiv:1508.03619",
+      "source_type": "preprint",
+      "title": "The GAP benchmark suite",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2015
+    },
+    {
+      "authors": [
+        "Samuel Williams",
+        "Andrew Waterman",
+        "David Patterson"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E017",
+      "identifiers": {
+        "doi": "10.1145/1498765.1498785",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Communications of the ACM 52(4), pp. 65-76",
+      "source_type": "journal_article",
+      "title": "Roofline: An insightful visual performance model for multicore architectures",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2009
+    },
+    {
+      "authors": [
+        "Scott Beamer",
+        "Krste Asanović",
+        "David Patterson"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E018",
+      "identifiers": {
+        "doi": "10.1109/IPDPS.2017.112",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. IEEE International Parallel and Distributed Processing Symposium, pp. 820-831",
+      "source_type": "conference_paper",
+      "title": "Reducing PageRank communication via propagation blocking",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2017
+    },
+    {
+      "authors": [
+        "Hao Wei",
+        "Jeffrey Xu Yu",
+        "Can Lu",
+        "Xuemin Lin"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E019",
+      "identifiers": {
+        "doi": "10.1145/2882903.2915220",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. ACM SIGMOD International Conference on Management of Data, pp. 1813-1828",
+      "source_type": "conference_paper",
+      "title": "Speedup graph processing by graph ordering",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2016
+    },
+    {
+      "authors": [
+        "Vignesh Balaji",
+        "Brandon Lucia"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E020",
+      "identifiers": {
+        "doi": "10.1109/IISWC.2018.8573478",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. IEEE International Symposium on Workload Characterization, pp. 203-214",
+      "source_type": "conference_paper",
+      "title": "When is graph reordering an optimization? Studying the effect of lightweight graph reordering across applications and input graphs",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2018
+    },
+    {
+      "authors": [
+        "Yunming Zhang",
+        "Vladimir Kiriansky",
+        "Charith Mendis",
+        "Saman Amarasinghe",
+        "Matei Zaharia"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E021",
+      "identifiers": {
+        "doi": "10.1109/BigData.2017.8257937",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. IEEE International Conference on Big Data, pp. 293-302",
+      "source_type": "conference_paper",
+      "title": "Making caches work for graph analytics",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2017
+    },
+    {
+      "authors": [
+        "Yunming Zhang",
+        "Mengjiao Yang",
+        "Riyadh Baghdadi",
+        "Shoaib Kamil",
+        "Julian Shun",
+        "Saman Amarasinghe"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E022",
+      "identifiers": {
+        "doi": "10.1145/3276491",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proceedings of the ACM on Programming Languages 2(OOPSLA), pp. 1-30",
+      "source_type": "journal_article",
+      "title": "GraphIt: A high-performance graph DSL",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2018
+    },
+    {
+      "authors": [
+        "Jeremy Kepner",
+        "Peter Aaltonen",
+        "David Bader",
+        "Aydin Buluç",
+        "Franz Franchetti",
+        "John Gilbert",
+        "Dylan Hutchison",
+        "Manoj Kumar",
+        "Andrew Lumsdaine",
+        "Henning Meyerhenke",
+        "Scott McMillan",
+        "Jose Moreira",
+        "John D. Owens",
+        "Carl Yang",
+        "Marcin Zalewski",
+        "Timothy Mattson"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E023",
+      "identifiers": {
+        "doi": "10.1109/HPEC.2016.7761646",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. IEEE High Performance Extreme Computing Conference, pp. 1-9",
+      "source_type": "conference_paper",
+      "title": "Mathematical foundations of the GraphBLAS",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2016
+    },
+    {
+      "authors": [
+        "Timothy A. Davis"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E024",
+      "identifiers": {
+        "doi": "10.1145/3322125",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "ACM Transactions on Mathematical Software 45(4), pp. 1-25",
+      "source_type": "journal_article",
+      "title": "Algorithm 1000: SuiteSparse:GraphBLAS: Graph algorithms in the language of sparse linear algebra",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2019
+    },
+    {
+      "authors": [
+        "L. Dagum",
+        "R. Menon"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E025",
+      "identifiers": {
+        "doi": "10.1109/99.660313",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "IEEE Computational Science and Engineering 5(1), pp. 46-55",
+      "source_type": "journal_article",
+      "title": "OpenMP: An industry standard API for shared-memory programming",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 1998
+    },
+    {
+      "authors": [
+        "Maciej Besta",
+        "Michał Podstawski",
+        "Linus Groner",
+        "Edgar Solomonik",
+        "Torsten Hoefler"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E026",
+      "identifiers": {
+        "doi": "10.1145/3078597.3078616",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": ""
+      },
+      "locator": "Proc. International Symposium on High-Performance Parallel and Distributed Computing, pp. 93-104",
+      "source_type": "conference_paper",
+      "title": "To push or to pull: On reducing communication and synchronization in graph computations",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2017
+    },
+    {
+      "authors": [
+        "Frank McSherry",
+        "Michael Isard",
+        "Derek G. Murray"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E027",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry"
+      },
+      "locator": "Proc. 15th Workshop on Hot Topics in Operating Systems (HotOS XV), USENIX",
+      "source_type": "conference_paper",
+      "title": "Scalability! But at what COST?",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2015
+    },
+    {
+      "authors": [
+        "John D. McCalpin"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E028",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://www.cs.virginia.edu/stream/"
+      },
+      "locator": "IEEE Computer Society Technical Committee on Computer Architecture Newsletter, pp. 19-25",
+      "source_type": "other",
+      "title": "Memory bandwidth and machine balance in current high performance computers",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 1995
+    },
+    {
+      "authors": [
+        "Timothy Kassis",
+        "Vinayak Agarwal",
+        "Yuhuan He",
+        "Darshil Patel",
+        "Aubrey M. Brueckner"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E029",
+      "identifiers": {
+        "doi": "10.48550/arXiv.2609.00065",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://arxiv.org/abs/2609.00065"
+      },
+      "locator": "arXiv:2609.00065",
+      "source_type": "preprint",
+      "title": "Scientific Agent Skills: A library of procedural knowledge for research agents",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Intel Corporation"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E030",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://ark.intel.com"
+      },
+      "locator": "Intel ARK product database: Core i7-14700, memory specifications",
+      "source_type": "webpage",
+      "title": "Intel Core i7-14700 processor: product specifications",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": null
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E031",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/lab-i7-14700/benchmarks.csv"
+      },
+      "locator": "results/machines/lab-i7-14700/benchmarks.csv, columns median_s_per_iter, min_s_per_iter, max_s_per_iter",
+      "source_type": "dataset",
+      "title": "Lab machine benchmark timings",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E032",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/lab-i7-14700/perf.csv"
+      },
+      "locator": "results/machines/lab-i7-14700/perf.csv, counts per iteration",
+      "source_type": "dataset",
+      "title": "Lab machine hardware counters, soc-LiveJournal1",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E033",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-24.04/benchmarks.csv"
+      },
+      "locator": "results/machines/gha-ubuntu-24.04/benchmarks.csv",
+      "source_type": "dataset",
+      "title": "AMD EPYC 9V74 cloud machine benchmark timings",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E034",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-22.04/benchmarks.csv"
+      },
+      "locator": "results/machines/gha-ubuntu-22.04/benchmarks.csv",
+      "source_type": "dataset",
+      "title": "Intel Xeon Platinum 8370C cloud machine benchmark timings",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E035",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-24.04/graphmat_check.txt"
+      },
+      "locator": "graphmat_check.txt in results/machines/gha-ubuntu-24.04 and gha-ubuntu-22.04 (identical values)",
+      "source_type": "dataset",
+      "title": "Rank comparison of GraphMat against our code",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E036",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-24.04/graphmat_semantics.txt"
+      },
+      "locator": "graphmat_semantics.txt, produced by tools/graphmat_semantics.py",
+      "source_type": "dataset",
+      "title": "Simulation of the GraphMat update rule",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E037",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/linux_check_results.txt"
+      },
+      "locator": "results/linux_check_results.txt, steps 1 to 4",
+      "source_type": "report",
+      "title": "Lab machine check log: machine, data, K sweep, padding, imbalance, tests",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E038",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-24.04/tests.txt"
+      },
+      "locator": "tests.txt in results/machines/gha-ubuntu-24.04 and gha-ubuntu-22.04, last line",
+      "source_type": "dataset",
+      "title": "Correctness test logs on the cloud machines",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E039",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/results/machines/gha-ubuntu-24.04/machine.txt"
+      },
+      "locator": "machine.txt in results/machines/gha-ubuntu-24.04 and gha-ubuntu-22.04",
+      "source_type": "dataset",
+      "title": "Cloud machine descriptions (lscpu output)",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E040",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank"
+      },
+      "locator": "src/ (six variants, common.h, sell.h), baseline/pagerank_graphmat.cpp, tools/gen_rmat.py, Makefile",
+      "source_type": "software",
+      "title": "graphmat-style-pagerank source code",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E041",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank"
+      },
+      "locator": "results/machines/lab-i7-14700/roofline.txt, produced by tools/roofline.py",
+      "source_type": "dataset",
+      "title": "Roofline table for soc-LiveJournal1 on the lab machine",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E042",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/main/bench/run_bench.sh"
+      },
+      "locator": "bench/run_bench.sh and bench/run_perf.sh, header comments",
+      "source_type": "software",
+      "title": "Benchmark and perf scripts",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Yiwen Song",
+        "Yale Song",
+        "Tomas Pfister",
+        "Jinsung Yoon"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E043",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://arxiv.org/abs/2604.05018"
+      },
+      "locator": "arXiv:2604.05018",
+      "source_type": "preprint",
+      "title": "PaperOrchestra: A multi-agent framework for automated AI research paper writing",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E044",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank"
+      },
+      "locator": "README.md: group members and the contribution table",
+      "source_type": "other",
+      "title": "Project record: group members and agreed contribution statement",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+soc-LiveJournal1: 4,847,571 vertices, 68,993,773 edges, 93.2 M FLOP per iteration
+model intensity of our CSR loop: 0.079 to 0.149 FLOP/byte
+ 1 threads: bandwidth 89.6 GB/s, peak 86 GFLOP/s, ridge at 1.0 FLOP/byte
+16 threads: bandwidth 89.6 GB/s, peak 960 GFLOP/s, ridge at 10.7 FLOP/byte
+
+code       thr  FLOP/B  GFLOP/s  DRAM GB/s  % of bw % of roof
+graphmat     1   0.271     0.25        0.9       1%        1%
+graphmat    16   0.069     2.43       35.3      39%       39%
+static       1   0.121     0.76        6.2       7%        7%
+static      16   0.127     2.72       21.5      24%       24%
+simd         1   0.119     0.97        8.1       9%        9%
+simd        16   0.123     3.36       27.2      30%       30%
+combined     1   0.118     0.95        8.1       9%        9%
+combined    16   0.131     5.29       40.4      45%       45%
+
+wrote results/machines/lab-i7-14700\roofline-soc-LiveJournal1.png

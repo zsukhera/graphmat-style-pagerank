@@ -1,0 +1,193 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig_speedup_livejournal",
+      "title": "Speedup over single-threaded GraphMat, soc-LiveJournal1, lab machine",
+      "plot_type": "plot",
+      "data_source": "results/machines/lab-i7-14700/benchmarks.csv (existing file results/machines/lab-i7-14700/speedup-soc-LiveJournal1.png, made by tools/plot_bench.py)",
+      "objective": "Show that every variant starts ahead of GraphMat, that GraphMat's own line is steeper, and that only the dynamically scheduled variants keep their lead.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_speedup_rmat20",
+      "title": "Speedup over single-threaded GraphMat, rmat-20, lab machine",
+      "plot_type": "plot",
+      "data_source": "results/machines/lab-i7-14700/benchmarks.csv (existing file results/machines/lab-i7-14700/speedup-rmat-20.png)",
+      "objective": "Show the balanced control graph, where static and dynamic agree up to 8 threads and separate at 16 threads when efficiency cores take part.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_roofline_livejournal",
+      "title": "Provisional roofline, soc-LiveJournal1, lab machine",
+      "plot_type": "plot",
+      "data_source": "results/machines/lab-i7-14700/roofline.txt (existing file roofline-soc-LiveJournal1.png, made by tools/roofline.py)",
+      "objective": "Place GraphMat and three of our variants against the peak-compute and memory-bandwidth limits; every point sits far below the bandwidth roof.",
+      "aspect_ratio": "4:3"
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "Graph frameworks trade performance for a simple vertex-program interface, and hand-written code has repeatedly set a bar they do not reach.",
+      "problem_gap_hypothesis": "GraphMat claims to close the gap to about 1.2x of native code through fewer instructions and fewer stalls; the claim has not been re-examined against its public code on current processors with hardware counters.",
+      "search_directions": [
+        "Vertex-centric frameworks and their measured cost against native code",
+        "Studies that use single-threaded or hand-written baselines for graph systems",
+        "Graph analytics expressed as sparse linear algebra"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Position the study among framework-versus-native comparisons, and position the variants among SpMV formats and locality techniques for PageRank.",
+      "subsections": [
+        {
+          "subsection_title": "2.3 Graph frameworks and their cost",
+          "methodology_cluster": "Vertex-centric, task-based and linear-algebra graph systems",
+          "sota_investigation_mission": "Identify the systems GraphMat compares itself with and the studies that benchmark frameworks against native code.",
+          "limitation_hypothesis": "Comparisons report time but seldom explain the gap with hardware counters.",
+          "limitation_search_queries": [
+            "graph analytics frameworks native code comparison",
+            "single thread outperforms distributed graph system"
+          ],
+          "bridge_to_our_method": "We compare one framework with from-scratch code on one kernel and use counters to attribute the difference."
+        },
+        {
+          "subsection_title": "2.4 SpMV formats, memory behaviour and locality",
+          "methodology_cluster": "SIMD-friendly sparse formats, roofline analysis, cache-aware PageRank",
+          "sota_investigation_mission": "Find the format we use for SIMD, the evidence that SpMV is memory-bound, and the techniques that reduce the cache misses of PageRank.",
+          "limitation_hypothesis": "Vectorizing the kernel does not help while scattered reads of the contribution vector dominate.",
+          "limitation_search_queries": [
+            "SELL-C-sigma sparse matrix format SIMD",
+            "PageRank cache locality propagation blocking",
+            "graph reordering cache locality"
+          ],
+          "bridge_to_our_method": "Our ablation and counters show which of these levers matters for our kernels, and the locality techniques become the future work."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Abstract",
+      "subsections": [
+        {
+          "subsection_title": "Abstract content",
+          "content_bullets": [
+            "State GraphMat's claim and the test",
+            "Six variants, three machines, rank equivalence",
+            "Headline ratios, counter explanation, ablation outcome"
+          ],
+          "citation_hints": ["Sundaram et al. (GraphMat: High Performance Graph Analytics Made Productive)"]
+        }
+      ]
+    },
+    {
+      "section_title": "1. Introduction",
+      "subsections": [
+        {
+          "subsection_title": "Motivation, question and contributions",
+          "content_bullets": [
+            "Frameworks and their price",
+            "GraphMat's claims",
+            "Why PageRank is the right test",
+            "Five contributions and the one-paragraph answer"
+          ],
+          "citation_hints": [
+            "Malewicz et al. (Pregel: A System for Large-Scale Graph Processing)",
+            "Low et al. (Distributed GraphLab)",
+            "Shun and Blelloch (Ligra)",
+            "Nguyen, Lenharth and Pingali (A Lightweight Infrastructure for Graph Analytics)",
+            "Satish et al. (Navigating the Maze of Graph Analytics Frameworks Using Massive Graph Datasets)",
+            "McSherry, Isard and Murray (Scalability! But at what COST?)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "2. Background and related work",
+      "subsections": [
+        {
+          "subsection_title": "2.1 PageRank as a generalized SpMV",
+          "content_bullets": ["Update equation with dangling term", "Mapping to SEND_MESSAGE, PROCESS_MESSAGE, REDUCE, APPLY", "Pull formulation"],
+          "citation_hints": ["Page et al. (The PageRank Citation Ranking)", "Besta et al. (To Push or To Pull)"]
+        },
+        {
+          "subsection_title": "2.2 GraphMat",
+          "content_bullets": ["DCSC tiles, active bitvector, over-partitioning", "Its PageRank program: float, alpha, initial value 0.3"],
+          "citation_hints": ["Buluc and Gilbert (On the Representation and Multiplication of Hypersparse Matrices)"]
+        },
+        {
+          "subsection_title": "2.3 Graph frameworks and their cost",
+          "content_bullets": ["Linear-algebra systems", "Scheduling-oriented systems", "Native baselines as yardstick"],
+          "citation_hints": [
+            "Buluc and Gilbert (The Combinatorial BLAS)",
+            "Kepner et al. (Mathematical Foundations of the GraphBLAS)",
+            "Davis (Algorithm 1000: SuiteSparse:GraphBLAS)",
+            "Zhang et al. (GraphIt: A High-Performance Graph DSL)",
+            "Beamer, Asanovic and Patterson (The GAP Benchmark Suite)"
+          ]
+        },
+        {
+          "subsection_title": "2.4 SpMV formats, memory behaviour and locality",
+          "content_bullets": ["SpMV is memory-bound; roofline", "SELL-C-sigma", "Propagation blocking, cache segmenting, reordering"],
+          "citation_hints": [
+            "Williams et al. (Optimization of Sparse Matrix-Vector Multiplication on Emerging Multicore Platforms)",
+            "Williams, Waterman and Patterson (Roofline)",
+            "McCalpin (Memory Bandwidth and Machine Balance in Current High Performance Computers)",
+            "Kreutzer et al. (A Unified Sparse Matrix Data Format for Efficient General Sparse Matrix-Vector Multiplication on Modern Processors with Wide SIMD Units)",
+            "Beamer, Asanovic and Patterson (Reducing PageRank Communication via Propagation Blocking)",
+            "Zhang et al. (Making Caches Work for Graph Analytics)",
+            "Wei et al. (Speedup Graph Processing by Graph Ordering)",
+            "Balaji and Lucia (When is Graph Reordering an Optimization?)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "3. Implementation",
+      "subsections": [
+        {"subsection_title": "3.1 Data layout and the iteration", "content_bullets": ["Loader, CSR of the transpose", "Five-step iteration listing", "No atomics"], "citation_hints": ["Hagberg, Schult and Swart (Exploring Network Structure, Dynamics, and Function Using NetworkX)", "Dagum and Menon (OpenMP)"]},
+        {"subsection_title": "3.2 Six variants", "content_bullets": ["Table of variants", "Which ratio isolates which choice"], "citation_hints": []},
+        {"subsection_title": "3.3 Dynamic over-partitioning", "content_bullets": ["Chunk size ceil(N/(K*T))", "K sweep and choice of 32"], "citation_hints": []},
+        {"subsection_title": "3.4 Sliced ELLPACK and the AVX2 kernel", "content_bullets": ["Why plain ELLPACK is impossible", "Sigma sweep", "Gather kernel, padding slot, permutation"], "citation_hints": []},
+        {"subsection_title": "3.5 Correctness", "content_bullets": ["Checks against NetworkX and the serial result"], "citation_hints": []}
+      ]
+    },
+    {
+      "section_title": "4. The GraphMat baseline",
+      "subsections": [
+        {"subsection_title": "4.1 Running GraphMat like for like", "content_bullets": ["Commit, flags, unchanged programs", "Four settings fixed by the driver"], "citation_hints": ["GraphMat source code repository"]},
+        {"subsection_title": "4.2 Relating GraphMat's ranks to ours", "content_bullets": ["Fixed-point argument", "The APPLY rule", "Simulation on six graphs", "Rank table"], "citation_hints": []}
+      ]
+    },
+    {
+      "section_title": "5. Experimental setup",
+      "subsections": [
+        {"subsection_title": "Machines, graphs, protocol", "content_bullets": ["Machine table and pinning", "Graph table, R-MAT permutation", "Median of 10 runs of 20 iterations", "perf difference method"], "citation_hints": ["Leskovec and Krevl (SNAP Datasets)", "Chakrabarti, Zhan and Faloutsos (R-MAT: A Recursive Model for Graph Mining)"]}
+      ]
+    },
+    {
+      "section_title": "6. Results",
+      "subsections": [
+        {"subsection_title": "6.1 Against GraphMat", "content_bullets": ["Headline table on three machines", "Full lab table", "Cloud ratios", "Why the gap exceeds 1.2x"], "citation_hints": []},
+        {"subsection_title": "6.2 Scaling", "content_bullets": ["GraphMat scales better", "Efficiency-core effect on rmat-20", "Small-graph effect on email-Enron"], "citation_hints": []},
+        {"subsection_title": "6.3 Load balancing", "content_bullets": ["Static over dynamic ratios", "Imbalance table", "rmat-20 as control", "Cost at one thread"], "citation_hints": []},
+        {"subsection_title": "6.4 Layout and SIMD", "content_bullets": ["Layout alone", "Gather alone, by machine", "Negative result on the Xeon"], "citation_hints": []},
+        {"subsection_title": "6.5 Hardware counters", "content_bullets": ["Instructions per edge", "L3-miss stalls", "Why SIMD gains little", "Why the codes scale differently"], "citation_hints": []},
+        {"subsection_title": "6.6 A provisional roofline view", "content_bullets": ["Arithmetic intensity", "Share of the bandwidth roof", "What is not yet measured"], "citation_hints": []}
+      ]
+    },
+    {
+      "section_title": "7. Discussion",
+      "subsections": [
+        {"subsection_title": "7.1 What the comparison shows", "content_bullets": ["Cost of generality", "What GraphMat does well", "Order of importance of our optimizations"], "citation_hints": []},
+        {"subsection_title": "7.2 Limitations", "content_bullets": ["Shared cloud VMs and spread", "Compiler, hybrid cores, one graph for counters, one algorithm", "Simulation instead of a patched GraphMat"], "citation_hints": []},
+        {"subsection_title": "7.3 Future work", "content_bullets": ["Reduce L3 misses", "Measure STREAM", "Homogeneous-core machine"], "citation_hints": []}
+      ]
+    },
+    {
+      "section_title": "8. Conclusion",
+      "subsections": [
+        {"subsection_title": "Conclusion content", "content_bullets": ["Equivalence", "Gap and its cause", "Ablation order"], "citation_hints": []}
+      ]
+    }
+  ]
+}
