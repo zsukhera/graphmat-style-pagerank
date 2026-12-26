@@ -47,6 +47,11 @@ jobs:
       MACHINE: gha-${{ matrix.os }}
       OUT: results/machines/gha-${{ matrix.os }}
       ALGO: ${{ matrix.algo }}
+      # On some hosted runners MPI_Init fails inside MPICH's UCX layer
+      # (init_worker, Input/output error) while it probes the network
+      # adapter. GraphMat runs as one process here, so these transports
+      # are all it needs.
+      UCX_TLS: self,sm,tcp
     defaults:
       run:
         shell: bash   # adds -o pipefail, so a failure piped into tee fails the step
