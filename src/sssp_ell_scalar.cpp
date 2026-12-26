@@ -9,10 +9,11 @@
 // effect of SIMD. The layout is the one PageRank uses; it and the weights in
 // its slot order are built once per process, before the timer starts.
 //
-// The kernel must stay scalar. At -O3 -march=native GCC may turn the
-// four-lane step into gathers by itself, which would silently turn this
-// control into the SIMD variant. Check after any change to this loop or to
-// the compiler: `objdump -d bin/sssp_ell_scalar` must show no vpgather*.
+// The kernel must stay scalar. At -O3 -march=native GCC 11 and 13 turn the
+// four-lane step into gathers by themselves, which would silently turn this
+// control into the SIMD variant, so the vectorizer is switched off for the
+// kernel below. Check after any change to this loop or to the compiler:
+// `objdump -d bin/sssp_ell_scalar` must show no vpgather*.
 //
 // Padding and the extra element: padding entries index dist[n], which is kept
 // at DIST_INF, and carry weight 0, so a padded candidate is DIST_INF and
@@ -40,6 +41,8 @@
 using namespace std;
 
 static_assert(SELL_C == 4, "the kernel in the sweep hard-codes four lanes");
+
+#pragma GCC optimize("no-tree-vectorize")
 
 SourceResult sssp_ell_scalar(const CSRGraph& g, const SourceParams& p)
 {

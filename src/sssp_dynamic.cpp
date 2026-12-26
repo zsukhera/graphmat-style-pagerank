@@ -23,6 +23,13 @@
 
 using namespace std;
 
+// The sweep must stay scalar. An integer minimum may be taken in any order,
+// so, unlike PageRank's floating-point sum, the compiler is free to turn the
+// inner loop into gathers by itself, and GCC 11 and 13 do at -O3
+// -march=native. This variant would then be a second SIMD one. Check:
+// `objdump -d bin/sssp_dynamic` must show no vpgather*.
+#pragma GCC optimize("no-tree-vectorize")
+
 SourceResult sssp_dynamic(const CSRGraph& g, const SourceParams& p)
 {
     const vid_t n = g.n;
