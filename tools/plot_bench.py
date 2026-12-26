@@ -4,9 +4,10 @@
     plot_bench.py results/benchmarks.csv -o results
 
 Reads the CSV written by bench/run_bench.sh and draws one line per parallel
-variant plus a dashed ideal line (speedup = threads). pagerank_serial is the
-baseline the speedups are relative to, so it is not drawn. Variants, graphs
-and thread counts all come from the file.
+variant plus a dashed ideal line (speedup = threads). The serial variant is
+not drawn. Variants, graphs and thread counts all come from the file, and so
+does the algorithm: a variant is named <algorithm>_<variant>. PageRank plots
+are speedup-<graph>.png, the others speedup-<algorithm>-<graph>.png.
 """
 
 import argparse
@@ -41,13 +42,14 @@ def main():
     series = defaultdict(lambda: defaultdict(list))
     with open(args.csv, newline="") as f:
         for row in csv.DictReader(f):
-            if row["variant"] == "pagerank_serial":
+            algo, name = row["variant"].split("_", 1)
+            if name == "serial":
                 continue
             g = row["graph"]
             sizes[g] = (int(row["vertices"]), int(row["edges"]))
-            baselines[g] = row.get("baseline", "pagerank_serial").removeprefix("pagerank_")
+            baselines[g] = row.get("baseline", "pagerank_serial").removeprefix(algo + "_")
             machines[g] = row.get("machine", "")
-            series[g][row["variant"]].append((int(row["threads"]), float(row["speedup"])))
+            series[g][name].append((int(row["threads"]), float(row["speedup"])))
 
     os.makedirs(args.output_dir, exist_ok=True)
     for graph, variants in series.items():
@@ -58,7 +60,7 @@ def main():
             pts.sort()
             ax.plot(*zip(*pts), color=COLORS[i % len(COLORS)], marker=MARKERS[i % len(MARKERS)],
                     markersize=8, markeredgecolor="white", markeredgewidth=1.5,
-                    linewidth=2, label=variant.removeprefix("pagerank_"))
+                    linewidth=2, label=variant)
 
         ax.set_xscale("log", base=2)
         ax.set_xticks(threads, [str(t) for t in threads])
@@ -75,7 +77,8 @@ def main():
             ax.spines[side].set_visible(False)
         ax.legend(frameon=False, loc="upper left")
         fig.tight_layout()
-        out = os.path.join(args.output_dir, f"speedup-{graph}.png")
+        tag = "" if algo == "pagerank" else f"{algo}-"
+        out = os.path.join(args.output_dir, f"speedup-{tag}{graph}.png")
         fig.savefig(out, dpi=150)
         plt.close(fig)
         print(f"wrote {out}")

@@ -164,6 +164,54 @@ Answers to the research questions:
 
 An earlier run of our variants on the lab machine, against our serial code, has the partitions-per-thread sweep and the counters for all six variants: [results/benchmarks.txt](results/benchmarks.txt), [results/linux_check_results.txt](results/linux_check_results.txt), [results/perf.csv](results/perf.csv).
 
+## BFS and SSSP: the same pipeline on two more algorithms
+
+The GraphMat paper also evaluates breadth-first search and single-source shortest paths. Both now go through the pipeline PageRank went through: six variants each, a correctness harness, GraphMat's own program as the baseline, and the same benchmark and `perf` scripts. The code is in place and checked; the measurements on the benchmark machine are still to be run ([how](#running-bfs-and-sssp-on-the-benchmark-machine)).
+
+Both are the same pull over the CSR of Aᵀ as PageRank, with a different pair of operations in the inner loop, repeated until a sweep changes nothing:
+
+| | PageRank | BFS | SSSP |
+|---|---|---|---|
+| One sweep | one power iteration | one BFS level | one Bellman-Ford round |
+| Inner loop | `sum += c[u]` | `if depth[u] == level`: take `level + 1`, stop | `best = min(best, dist[u] + w(u, v))` |
+| Vertices that read their edges | all | those without a depth | all |
+| Values | `double` | 32-bit integer | 32-bit integer |
+| Binaries | `pagerank_*` | `bfs_*` | `sssp_*` |
+
+The six variants (`serial`, `static`, `dynamic`, `ell_scalar`, `simd`, `combined`) mean what they mean for PageRank, and the sliced ELLPACK layout is the same SELL-4-σ one, unchanged. Three things differ from PageRank and matter when reading the results:
+
+- **GraphMat does less work per sweep here.** In PageRank every vertex is active in every iteration, so GraphMat's sparse-vector machinery had nothing to save. In BFS and SSSP it sends only from the vertices that changed in the previous sweep, while our variants still pull over every vertex: BFS skips a vertex that already has a depth and stops at the first in-neighbor on the frontier, and SSSP reads every edge in every round. The comparison therefore asks whether a simple dense kernel still wins when the framework's bookkeeping has something to save.
+- **The results are integers, so they are compared exactly.** Every variant must give the same depth or distance at every vertex as the serial code, the serial code the same as NetworkX, and GraphMat the same as the serial code. There is no tolerance.
+- **The time is of a whole run, not of an iteration.** A run starts at one source vertex (by default the vertex with the most out-edges) and ends when a sweep changes nothing. Sweeps differ in cost, so the benchmark reports the median time of the whole run over 10 runs.
+
+SSSP needs edge weights and the graph files have none, so each edge gets an integer weight in 1–255 computed from its two endpoints ([src/sssp_weights.h](src/sssp_weights.h)); our variants, GraphMat and the NetworkX check all compute it the same way. The SIMD kernels use four 32-bit lanes (128-bit gathers), not the eight an AVX2 register could hold, because the layout is the one PageRank uses.
+
+```bash
+make && make test                                       # the BFS and SSSP harness runs after the PageRank one
+bin/bfs_static    data/email-Enron.txt -t 8 -r 10       # depths from the default source
+bin/sssp_combined data/email-Enron.txt -t 8 -r 10 -s 0 -o dist.txt
+ALGO=bfs  bench/run_bench.sh                            # results/benchmarks-bfs.txt and .csv
+ALGO=sssp bench/run_perf.sh data/soc-LiveJournal1.txt   # results/perf-sssp.csv
+```
+
+The options are `-t`, `-r`, `-p` and `-o` as for PageRank, plus `-s V` for the source vertex. The output file holds one `vertex distance` line per vertex, with `-1` for a vertex the source cannot reach.
+
+### Running BFS and SSSP on the benchmark machine
+
+One script does the whole run. Expect a few hours, on a machine with nothing else running:
+
+```bash
+git pull
+./setup.sh --large                                   # only if the machine is not set up yet
+sudo apt install mpich libboost-serialization-dev bc
+sudo sysctl -w kernel.perf_event_paranoid=1          # for the hardware counters; set it back afterwards
+bench/lab_bfs_sssp.sh 2>&1 | tee lab_bfs_sssp.log
+```
+
+It builds our variants and the GraphMat baselines, records which binaries contain gather instructions, runs the tests, checks GraphMat's distances against ours on the three benchmark graphs, benchmarks at 1–16 threads, draws the speedup plots and collects the hardware counters. Results go to `results/machines/lab-i7-14700/` next to the PageRank ones, under new names (`benchmarks-bfs.txt`, `perf-sssp.csv`, and so on), so nothing there is overwritten. Commit the new files and the log when it finishes. The script stops at the first failed test or distance mismatch; if `perf` cannot read the counters it says so and finishes the rest.
+
+The two cloud machines run the same steps, without the counters, from the repository's Actions tab: workflow `graphmat-baseline`, with `["bfs", "sssp"]` as the algorithm list.
+
 ## Roadmap
 
 - [x] Paper analysis and project proposal (Milestone 2)
@@ -185,12 +233,14 @@ An earlier run of our variants on the lab machine, against our serial code, has 
 - [x] Benchmarks against GraphMat on two machines (GitHub Actions, up to 4 threads)
 - [x] Report, paper, slides and this README updated with the GraphMat comparison
 - [x] GraphMat on the lab machine: 1–16 threads and `perf` counters
+- [x] BFS and SSSP: six variants each, distance harness (NetworkX and serial), GraphMat's BFS and SSSP as baselines
+- [ ] BFS and SSSP on the lab machine: benchmarks at 1–16 threads and `perf` counters (`bench/lab_bfs_sssp.sh`)
 
 ## Scope
 
-**In scope:** PageRank only. It already exercises the full generalized-SPMV pipeline. The work is limited to single-node shared memory, which matches the paper's own evaluation.
+**In scope:** PageRank, which exercises the full generalized-SPMV pipeline, and BFS and SSSP through the same pipeline. The work is limited to single-node shared memory, which matches the paper's own evaluation.
 
-**Out of scope:** BFS, SSSP, triangle counting, and collaborative filtering; multi-node/distributed execution; and GPU/OpenCL, which is left as future work.
+**Out of scope:** triangle counting and collaborative filtering; multi-node/distributed execution; and GPU/OpenCL, which is left as future work.
 
 ## Getting started
 
@@ -252,8 +302,8 @@ Each `src/<name>.cpp` builds into its own executable `bin/<name>`, with `src/com
 | `make data` | Download `email-Enron` into `data/` |
 | `make data-large` | Download `soc-LiveJournal1` into `data/` (resumes an interrupted download) |
 | `make data-rmat` | Generate `rmat-20` into `data/` |
-| `make graphmat` | Fetch GraphMat (pinned commit) into `third_party/` and build the baseline `bin/graphmat/pagerank_graphmat` |
-| `make bench` | Time every variant at 1–16 threads; writes `results/benchmarks.txt` and `.csv` |
+| `make graphmat` | Fetch GraphMat (pinned commit) into `third_party/` and build the baselines `bin/graphmat/pagerank_graphmat`, `bfs_graphmat` and `sssp_graphmat` |
+| `make bench` | Time every PageRank variant at 1–16 threads; writes `results/benchmarks.txt` and `.csv` (`make bench ALGO=bfs` or `ALGO=sssp` for the others) |
 | `make clean` | Remove `bin/` |
 | `make help` | List these targets |
 
@@ -369,14 +419,19 @@ The GraphMat binary checks on every run that its degree program finds the same o
 src/common.h        graph loader + transposed-CSR builder shared by all variants
 src/driver.h        shared CLI, timing and output (each variant calls run_variant)
 src/sell.h          sliced-ELLPACK layout + builder (SELL-C-sigma) for SIMD variants
-src/*.cpp           one PageRank variant per file → bin/<name>
+src/source_driver.h shared CLI, timing and output of the BFS and SSSP variants
+src/sssp_weights.h  SSSP edge weights, computed from each edge's endpoints
+src/*.cpp           one variant per file → bin/<name> (pagerank_*, bfs_*, sssp_*)
 tests/tiny.txt      6-node hand-made graph (hub, cycle, source, dangling node)
 tests/edge_cases.txt duplicate edges, self-loop, isolated ids, many dangling nodes
 tests/rmat-10.txt   1,024-vertex RMAT graph
 tests/run_tests.sh  correctness harness (run via make test)
 tests/check_ranks.py compares a ranks file to NetworkX or to another ranks file
+tests/run_dist_tests.sh correctness harness for BFS and SSSP (also run via make test)
+tests/check_dist.py compares a distances file to NetworkX or to another distances file
 bench/run_bench.sh  thread sweep, median of N runs → results/benchmarks.txt, .csv
 bench/run_perf.sh   per-iteration perf counters → results/perf.csv
+bench/lab_bfs_sssp.sh the whole BFS and SSSP run for the benchmark machine
 tools/gen_rmat.py   Graph500-style RMAT generator
 tools/edge_balance.py heaviest static block's edges ÷ mean, per thread count
 tools/sell_padding.py ELLPACK stored slots ÷ edges for several σ
@@ -384,6 +439,7 @@ tools/plot_bench.py speedup plots → results/speedup-<graph>.png
 tools/compare_ranks.py rank-order agreement of two ranks files (GraphMat vs ours)
 tools/compare_machines.py baseline vs our fastest variant, per machine
 baseline/pagerank_graphmat.cpp GraphMat's PageRank (the baseline) run through our driver
+baseline/bfs_graphmat.cpp, sssp_graphmat.cpp GraphMat's BFS and SSSP, likewise
 third_party/GraphMat GraphMat source, fetched by make graphmat (git-ignored)
 results/            benchmark tables, perf counters, plots, run logs
 results/machines/   one folder of benchmark results per machine

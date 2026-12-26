@@ -11,6 +11,13 @@
 # is the count per iteration with loading cancelled out. If the difference
 # is not positive the noise exceeds the signal and the counter is NA.
 #
+# ALGO=bfs or ALGO=sssp profiles the BFS or SSSP variants instead. Those have
+# no iteration count to fix, so the two runs differ in the number of whole
+# traversals (-r), and the result is the count per traversal, written to
+# results/perf-<algo>.csv. Each traversal starts by resetting the per-vertex
+# state, which the timings leave out but the counters cannot: it is one pass
+# over the vertices in our variants, and GraphMat's own reset in its drivers.
+#
 # Writes:
 #   results/perf.csv   one row per variant x threads (also printed as a table)
 #
@@ -18,8 +25,10 @@
 #   default graph: the largest of data/soc-LiveJournal1.txt, data/rmat-*.txt
 #   and data/email-Enron.txt that is present (profile the big one)
 # Environment overrides:
+#   ALGO=pagerank       pagerank, bfs or sssp
 #   THREADS="1 16"      thread counts       (serial always runs at 1 only)
-#   ITERS_LO=10 ITERS_HI=110   the two iteration counts
+#   ITERS_LO=10 ITERS_HI=110   the two iteration counts; for bfs and sssp the
+#       two numbers of traversals (default 5 and 25)
 #   EVENTS="instructions,cycles,..."  perf events. Stall event names differ
 #       between CPUs (on recent Intel use cycle_activity.stalls_total
 #       instead of stalled-cycles-*); check `perf list`. Unsupported events
@@ -31,8 +40,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ITERS_LO=${ITERS_LO:-10}
-ITERS_HI=${ITERS_HI:-110}
+ALGO=${ALGO:-pagerank}
+# COUNT_OPT is followed by the iteration count (pagerank) or the number of
+# traversals (bfs, sssp) of one measurement.
+case "$ALGO" in
+    pagerank) COUNT_OPT="-e 0 -i"; SUFFIX=""; WHAT=iters
+              ITERS_LO=${ITERS_LO:-10}; ITERS_HI=${ITERS_HI:-110} ;;
+    bfs|sssp) COUNT_OPT="-r"; SUFFIX="-$ALGO"; WHAT=runs
+              ITERS_LO=${ITERS_LO:-5}; ITERS_HI=${ITERS_HI:-25} ;;
+    *) echo "error: ALGO must be pagerank, bfs or sssp" >&2; exit 2 ;;
+esac
 THREADS=${THREADS:-1 16}
 EVENTS=${EVENTS:-instructions,cycles,cache-references,cache-misses,stalled-cycles-frontend,stalled-cycles-backend}
 OUT_DIR=${OUT_DIR:-results}
@@ -51,7 +68,7 @@ fi
 
 if [ -z "${VARIANTS:-}" ]; then
     VARIANTS=""
-    for v in bin/*; do
+    for v in bin/${ALGO}_*; do
         if [ -f "$v" ] && [ -x "$v" ]; then VARIANTS+="$(basename "$v") "; fi
     done
 fi
@@ -73,7 +90,7 @@ fi
 gname=$(basename "$GRAPH" .txt)
 
 mkdir -p "$OUT_DIR"
-CSV="$OUT_DIR/perf.csv"
+CSV="$OUT_DIR/perf$SUFFIX.csv"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -89,8 +106,8 @@ IFS=, read -ra EVLIST <<< "$EVENTS"
 # did, and their sum is the process total.
 measure() {  # measure <binary> <threads> <iters>
     perf stat --no-scale -x, -o "$TMP/perf.out" -e "$EVENTS" -- \
-        "$1" "$GRAPH" -t "$2" -i "$3" -e 0 > "$TMP/prog.out" 2> "$TMP/prog.err" || {
-        echo "error: $1 $GRAPH -t $2 -i $3 failed: $(tail -1 "$TMP/prog.err")" >&2; exit 1; }
+        "$1" "$GRAPH" -t "$2" $COUNT_OPT "$3" > "$TMP/prog.out" 2> "$TMP/prog.err" || {
+        echo "error: $1 $GRAPH -t $2 $COUNT_OPT $3 failed: $(tail -1 "$TMP/prog.err")" >&2; exit 1; }
     mv "$TMP/perf.out" "$TMP/counts.$3"
 }
 
@@ -115,7 +132,7 @@ count() {
 field() { awk -v k="$1" 'index($0, k) == 1 {print $2; exit}' "$TMP/prog.out"; }
 
 {
-    printf 'variant,graph,vertices,edges,threads,iters_lo,iters_hi'
+    printf 'variant,graph,vertices,edges,threads,%s_lo,%s_hi' "$WHAT" "$WHAT"
     printf ',%s' "${EVLIST[@]}"
     echo ',ipc'
 } > "$CSV"
