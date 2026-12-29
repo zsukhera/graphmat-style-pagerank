@@ -1,0 +1,6 @@
+sssp_combined          2
+sssp_dynamic           0
+sssp_ell_scalar        0
+sssp_serial            0
+sssp_simd              2
+sssp_static            0
