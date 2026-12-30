@@ -166,7 +166,7 @@ An earlier run of our variants on the lab machine, against our serial code, has 
 
 ## BFS and SSSP: the same pipeline on two more algorithms
 
-The GraphMat paper also evaluates breadth-first search and single-source shortest paths. Both now go through the pipeline PageRank went through: six variants each, a correctness harness, GraphMat's own program as the baseline, and the same benchmark and `perf` scripts. The code is in place and checked; the measurements on the benchmark machine are still to be run ([how](#running-bfs-and-sssp-on-the-benchmark-machine)).
+The GraphMat paper also evaluates breadth-first search and single-source shortest paths. Both now go through the pipeline PageRank went through: six variants each, a correctness harness, GraphMat's own program as the baseline, and the same benchmark and `perf` scripts. Both were measured on the lab machine ([results](#bfs-and-sssp-results-lab-machine)).
 
 Both are the same pull over the CSR of Aᵀ as PageRank, with a different pair of operations in the inner loop, repeated until a sweep changes nothing:
 
@@ -195,6 +195,43 @@ ALGO=sssp bench/run_perf.sh data/soc-LiveJournal1.txt   # results/perf-sssp.csv
 ```
 
 The options are `-t`, `-r`, `-p` and `-o` as for PageRank, plus `-s V` for the source vertex. The output file holds one `vertex distance` line per vertex, with `-1` for a vertex the source cannot reach.
+
+### BFS and SSSP results (lab machine)
+
+Both algorithms ran on the lab machine (Intel Core i7-14700, GCC 15.2) at 1–16 threads with `bench/lab_bfs_sssp.sh`; the log is [lab_bfs_sssp.log](lab_bfs_sssp.log) and the files are in [results/machines/lab-i7-14700/](results/machines/lab-i7-14700/). The checks all pass: 127 of 127 tests for each algorithm ([BFS](results/machines/lab-i7-14700/tests-bfs.txt), [SSSP](results/machines/lab-i7-14700/tests-sssp.txt)); GraphMat's distances equal ours at every vertex of the three benchmark graphs, after the same number of sweeps ([BFS](results/machines/lab-i7-14700/graphmat_check-bfs.txt), [SSSP](results/machines/lab-i7-14700/graphmat_check-sssp.txt)); and only `simd` and `combined` contain gather instructions.
+
+![Speedup over GraphMat, SSSP on soc-LiveJournal1, lab machine](results/machines/lab-i7-14700/speedup-sssp-soc-LiveJournal1.png)
+
+Other plots: SSSP on [email-Enron](results/machines/lab-i7-14700/speedup-sssp-email-Enron.png) and [rmat-20](results/machines/lab-i7-14700/speedup-sssp-rmat-20.png); BFS on [soc-LiveJournal1](results/machines/lab-i7-14700/speedup-bfs-soc-LiveJournal1.png), [email-Enron](results/machines/lab-i7-14700/speedup-bfs-email-Enron.png) and [rmat-20](results/machines/lab-i7-14700/speedup-bfs-rmat-20.png).
+
+ms per whole run (GraphMat time ÷ ours in brackets), at 1 and at 16 threads. Every variant and thread count: [benchmarks-bfs.txt](results/machines/lab-i7-14700/benchmarks-bfs.txt), [benchmarks-sssp.txt](results/machines/lab-i7-14700/benchmarks-sssp.txt).
+
+| Algorithm | Graph | Sweeps | GraphMat, 1 thread | Our serial | GraphMat, 16 threads | Our fastest, 16 threads |
+|---|---|---|---|---|---|---|
+| BFS | `email-Enron` | 9 | 3.59 | 0.758 (4.73×) | 1.40 | 0.196 (`static`, 7.12×) |
+| BFS | `rmat-20` | 6 | 100 | 36.6 (2.74×) | 17.8 | 3.28 (`dynamic`, 5.43×) |
+| BFS | `soc-LiveJournal1` | 14 | 931 | 326 (2.85×) | 201 | 43.9 (`dynamic`, 4.58×) |
+| SSSP | `email-Enron` | 19 | 13.8 | 5.08 (2.72×) | 4.15 | 0.671 (`dynamic`, 6.18×) |
+| SSSP | `rmat-20` | 13 | 289 | 245 (1.18×) | 43.6 | 39.2 (`dynamic`, 1.11×) |
+| SSSP | `soc-LiveJournal1` | 39 | 4236 | 3457 (1.23×) | 653 | 487 (`combined`, 1.34×) |
+
+**BFS: every variant is faster than GraphMat's BFS** on every graph at every thread count, by 1.6–8.5×, and our serial loop is 2.7–4.7× faster than GraphMat on one thread. The sliced ELLPACK layout costs time on `soc-LiveJournal1`: static CSR is 1.2–1.4× faster than `ell_scalar` at every thread count, and `ell_scalar` executes 49% more instructions.
+
+**SSSP is closer, and on `soc-LiveJournal1` only the dynamically scheduled variants stay ahead.** On `email-Enron` every variant is 2.3–8.2× faster than GraphMat. On `rmat-20` every variant leads by 1.1–1.8× up to 8 threads, and at 16 threads only `dynamic` (1.11×) and `combined` (1.06×) still do. On `soc-LiveJournal1` every variant leads on one thread, but `static` and `ell_scalar` fall behind GraphMat from 2 threads and `simd` from 4. GraphMat time ÷ ours for SSSP on `soc-LiveJournal1` (below 1 means GraphMat is faster):
+
+| Variant | 1 thread | 2 | 4 | 8 | 16 |
+|---|---|---|---|---|---|
+| `static` | 1.22 | 0.96 | 0.75 | 0.66 | 0.67 |
+| `dynamic` | 1.21 | 1.30 | 1.35 | 1.28 | 1.25 |
+| `ell_scalar` | 1.33 | 0.90 | 0.71 | 0.60 | 0.71 |
+| `simd` | 1.64 | 1.15 | 0.89 | 0.73 | 0.82 |
+| `combined` | 1.64 | 1.77 | 1.82 | 1.48 | 1.34 |
+
+`dynamic` is up to 1.95× faster than `static` here, so load balancing decides the result. SIMD alone (`ell_scalar` ÷ `simd` at 1 thread) gains 1.12–1.42× in SSSP and 1.04–1.53× in BFS.
+
+**Hardware counters** on `soc-LiveJournal1` at 1 thread ([perf-bfs.csv](results/machines/lab-i7-14700/perf-bfs.csv), [perf-sssp.csv](results/machines/lab-i7-14700/perf-sssp.csv); counts per whole run): in BFS GraphMat executes 7.8× the instructions of our CSR loop and also loses more cycles to L3 misses than our variants. In SSSP it executes only 2.2× our CSR loop's instructions and loses 1.3 billion cycles to L3 misses against our 3.0–8.8 billion. As in PageRank, our SSSP kernels wait on memory: SIMD removes 60% of `ell_scalar`'s instructions but 21% of its cycles.
+
+These results are from one machine and one source vertex per graph. The [technical report](SecG_B_7/GraphMat_Milestone3_Report_Paper7.pdf) has them in Section 8 and Tables A7–A9.
 
 ### Running BFS and SSSP on the benchmark machine
 
@@ -234,7 +271,8 @@ The two cloud machines run the same steps, without the counters, from the reposi
 - [x] Report, paper, slides and this README updated with the GraphMat comparison
 - [x] GraphMat on the lab machine: 1–16 threads and `perf` counters
 - [x] BFS and SSSP: six variants each, distance harness (NetworkX and serial), GraphMat's BFS and SSSP as baselines
-- [ ] BFS and SSSP on the lab machine: benchmarks at 1–16 threads and `perf` counters (`bench/lab_bfs_sssp.sh`)
+- [x] BFS and SSSP on the lab machine: benchmarks at 1–16 threads and `perf` counters (`bench/lab_bfs_sssp.sh`)
+- [x] Report and this README updated with the BFS and SSSP results
 
 ## Scope
 
@@ -453,8 +491,8 @@ requirements.txt    Python packages for the correctness checks and plots
 
 | Member | Work |
 |---|---|
-| Muhammad Mehdi (23i0048) | Parallel kernels: Stage 2 dynamic scheduling with over-partitioning; Stage 3 sliced ELLPACK layout, scalar control variant and AVX2 gather kernel; Stage 4 combined variant; implementation plan; GraphMat baseline driver and the cloud-machine runs; sanitizer and gather-instruction checks |
-| Zain Sukhera (23i0750) | Foundation and validation: repository, Makefile, setup script, dataset downloads; graph loader and CSR builder; serial variant; Stage 1 static variant; correctness harness; Linux validation (GCC 13.3, 15.2); the first lab-machine runs; comparison of GraphMat's ranks with ours and the simulation of its update rule |
+| Muhammad Mehdi (23i0048) | Parallel kernels: Stage 2 dynamic scheduling with over-partitioning; Stage 3 sliced ELLPACK layout, scalar control variant and AVX2 gather kernel; Stage 4 combined variant; implementation plan; GraphMat baseline driver and the cloud-machine runs; sanitizer and gather-instruction checks; the BFS and SSSP variants, their GraphMat baseline drivers, the distance tests and the run script |
+| Zain Sukhera (23i0750) | Foundation and validation: repository, Makefile, setup script, dataset downloads; graph loader and CSR builder; serial variant; Stage 1 static variant; correctness harness; Linux validation (GCC 13.3, 15.2); the first lab-machine runs; comparison of GraphMat's ranks with ours and the simulation of its update rule; the BFS and SSSP runs on the lab machine |
 | Zaid Bin Umer (23i0671) | Measurement and analysis: benchmark and `perf` scripts; edge-balance, ELLPACK-padding and plotting tools; partitions-per-thread sweep; GraphMat runs and hardware counters on the lab machine and the analysis of the results; final report, research paper and slides |
 
 All three members analysed the paper and wrote the Milestone 2 proposal and slides together.
@@ -476,5 +514,5 @@ All three members analysed the paper and wrote the Milestone 2 proposal and slid
 - **Tools and libraries:** OpenMP (GCC), `objdump` to check which binaries contain gather instructions, Linux `perf`; NetworkX, NumPy, SciPy and Matplotlib for the correctness checks, generators and plots.
 - **AI tools:** Claude (Anthropic), through Claude Code, was used as a programming and writing assistant: it drafted code, scripts and documentation, checked the experiment logs, and helped write the report, paper, slides and this README. The open-source [humanizer](https://github.com/blader/humanizer) skill (MIT licence) was used to edit the prose. The group reviewed, built, tested and measured all code, and every reported number comes from our own runs.
 - **ELLPACK layout:** M. Kreutzer, G. Hager, G. Wellein, H. Fehske, A. R. Bishop, "A Unified Sparse Matrix Data Format for Efficient General Sparse Matrix-Vector Multiplication on Modern Processors with Wide SIMD Units," *SIAM J. Sci. Comput.* 36(5), 2014. Format description only.
-- **GraphMat code (baseline only):** `baseline/pagerank_graphmat.cpp` contains GraphMat's PageRank and degree programs, copied unchanged from its `src/PageRank.cpp`, and compiles against GraphMat's headers, which `make graphmat` fetches from [github.com/narayanan2004/GraphMat](https://github.com/narayanan2004/GraphMat). GraphMat is © 2015 Intel Corporation, BSD 3-clause licence; the notice is kept in the file.
-- **Our code:** the six variants in `src/` contain no GraphMat code. The sparse-matrix format, SPMV kernel, and all parallelization code are written independently from the algorithm description in the paper.
+- **GraphMat code (baseline only):** `baseline/pagerank_graphmat.cpp` contains GraphMat's PageRank and degree programs, copied unchanged from its `src/PageRank.cpp`, and `baseline/bfs_graphmat.cpp` and `baseline/sssp_graphmat.cpp` contain its BFS and SSSP programs, copied unchanged from its `src/BFS.cpp` and `src/SSSP.cpp`. They compile against GraphMat's headers, which `make graphmat` fetches from [github.com/narayanan2004/GraphMat](https://github.com/narayanan2004/GraphMat). GraphMat is © 2015 Intel Corporation, BSD 3-clause licence; the notice is kept in each file.
+- **Our code:** the variants in `src/` contain no GraphMat code. The sparse-matrix format, SPMV kernel, and all parallelization code are written independently from the algorithm description in the paper.
