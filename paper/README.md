@@ -18,7 +18,7 @@ Reference metadata was checked against Crossref (21 DOIs) and arXiv (3 records) 
 | Path | What it is |
 |---|---|
 | `draft/manuscript.md` | The paper, with claim and evidence markers |
-| `draft/source_manifest.json` | The 44 sources (E ids): 31 papers, software and web pages, and 13 project files (results, logs, code) |
+| `draft/source_manifest.json` | The 49 sources (E ids): 31 papers, software and web pages, and 18 project files (results, logs, code) |
 | `draft/claims.csv` | One row per claim (C ids), written by `tools/registry.py` |
 | `draft/authorship.json`, `draft/manuscript_manifest.json` | Authorship and declaration records, to be completed by the authors |
 | `draft/consistency_manifest.json`, `draft/reporting_coverage.json` | Left as the skill scaffolded them; not filled in |
@@ -46,6 +46,8 @@ python $S/validate_authorship.py authorship.json
 
 State on 21 December 2026: the first two pass. `audit_claims` reports no structural problem (every numeric line is tagged, every claim has registered evidence) and fails only because sources and claims are unverified. The linter fails only on the confidentiality and policy review, and the authorship check on approvals, CRediT roles and declarations. All of these are for the authors to complete.
 
+On 31 December 2026 section 7, on BFS and SSSP, was added from the lab result files, with five new project sources (E045 to E049) and 19 new claims (13 in the text, 6 for tables and figures). The checks were run again with the same outcome.
+
 ## To verify a claim
 
 Open the source named in `source_manifest.json`, confirm it supports the statement, set that source's `verification` to `verified` with your name and the date, and set the claim's `verification_status` in `claims.csv` to `verified`. `registry.py` resets a claim to `unverified` when its text changes.
@@ -55,6 +57,8 @@ Open the source named in `source_manifest.json`, confirm it supports the stateme
 - The roofline in section 6.6 uses a theoretical bandwidth roof (89.6 GB/s). `bench/bandwidth.cpp` measures the real one and has not been run on the lab machine.
 - Funding, competing interests and ethics statements are not written.
 - No target venue has been chosen, so no venue template or page limit has been applied.
+- `outline.json` and `raw_materials/` describe the PageRank study only. They were not updated for the BFS and SSSP section.
+- The BFS and SSSP lines of the author-contribution statement come from the commit history. The authors have not agreed them yet.
 
 ## Running paper-orchestra itself
 

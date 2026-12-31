@@ -8,9 +8,9 @@ Muhammad Mehdi (23i0048), Zain Sukhera (23i0750), Zaid Bin Umer (23i0671). PDC G
 
 ## Abstract
 
-GraphMat compiles vertex programs into a generalized sparse matrix-vector multiply (SpMV) and is reported to run within about 1.2× of hand-written code [@E001]. We test that claim on the simplest workload it supports. We wrote PageRank from the paper's description in C++ with OpenMP, in six variants that each add one optimization, and measured them against GraphMat's own code on three machines: a 20-core Intel Core i7-14700 (up to 16 threads) and two 2-core cloud machines (AMD EPYC 9V74 and Intel Xeon Platinum 8370C). We first show that GraphMat computes the same ranks as our code except for one rule of its runtime, which never updates a vertex without in-edges; a simulation of that rule reproduces the measured rank differences on six graphs. At equal thread counts our fastest variant is 2.2 to 15.3× faster than GraphMat, and our plain serial loop is 2.5 to 6.1× faster than single-threaded GraphMat. Hardware counters on soc-LiveJournal1 locate the gap: GraphMat executes about 81 instructions per edge against 7 for our CSR loop, yet loses about a ninth as many cycles to L3 misses, so it scales better (9.6× against our 6.6× at 16 threads). Among our variants, dynamic scheduling over many small row blocks gives the largest gain, up to 2.13× over static scheduling. An AVX2 gather kernel on a sliced ELLPACK layout halves the instruction count but gains at most 10% at one thread and loses up to 3× on the Xeon, because the kernel waits on memory. [claim:C002] [evidence:E031,E032,E033,E034,E035,E036]
+GraphMat compiles vertex programs into a generalized sparse matrix-vector multiply (SpMV) and is reported to run within about 1.2× of hand-written code [@E001]. We test that claim on the simplest workload it supports. We wrote PageRank from the paper's description in C++ with OpenMP, in six variants that each add one optimization, and measured them against GraphMat's own code on three machines: a 20-core Intel Core i7-14700 (up to 16 threads) and two 2-core cloud machines (AMD EPYC 9V74 and Intel Xeon Platinum 8370C). We first show that GraphMat computes the same ranks as our code except for one rule of its runtime, which never updates a vertex without in-edges; a simulation of that rule reproduces the measured rank differences on six graphs. At equal thread counts our fastest variant is 2.2 to 15.3× faster than GraphMat, and our plain serial loop is 2.5 to 6.1× faster than single-threaded GraphMat. Hardware counters on soc-LiveJournal1 locate the gap: GraphMat executes about 81 instructions per edge against 7 for our CSR loop, yet loses about a ninth as many cycles to L3 misses, so it scales better (9.6× against our 6.6× at 16 threads). Among our variants, dynamic scheduling over many small row blocks gives the largest gain, up to 2.13× over static scheduling. An AVX2 gather kernel on a sliced ELLPACK layout halves the instruction count but gains at most 10% at one thread and loses up to 3× on the Xeon, because the kernel waits on memory. On the lab machine we repeated the comparison for breadth-first search (BFS) and single-source shortest paths (SSSP): every BFS variant is 1.6 to 8.5× faster than GraphMat's BFS, while in SSSP on soc-LiveJournal1 GraphMat overtakes our statically scheduled variants and only the dynamically scheduled ones stay ahead, by 1.21 to 1.82×. [claim:C002] [evidence:E031,E032,E033,E034,E035,E036,E045,E046]
 
-Index terms: PageRank, sparse matrix-vector multiplication, GraphMat, OpenMP, SIMD, SELL-C-σ, load balancing, hardware performance counters, roofline.
+Index terms: PageRank, breadth-first search, shortest paths, sparse matrix-vector multiplication, GraphMat, OpenMP, SIMD, SELL-C-σ, load balancing, hardware performance counters, roofline.
 
 ## Introduction
 
@@ -18,15 +18,16 @@ Graph frameworks let a programmer state an algorithm as a small function that ru
 
 GraphMat is a response to that gap [@E001]. It keeps the vertex-program interface but maps each program onto a generalized SpMV, so that the runtime executes a sparse linear algebra kernel instead of per-vertex callbacks scattered over a graph structure. Its authors report that GraphMat is 1.1 to 7× faster than GraphLab, CombBLAS and Galois, scales 13 to 15× on 24 cores, and stays within about 1.2× of native code. They attribute the result to fewer instructions and fewer memory stalls. GraphMat's source code is public [@E008], so these claims can be tested against the code itself. [claim:C004]
 
-This paper asks what a framework of this kind still costs on the simplest algorithm it supports, on processors released a decade after it was written, and where the cost comes from. We re-implemented PageRank as a generalized SpMV from the description in the GraphMat paper, without reading GraphMat's code first, and then ran both on the same graphs with the same damping factor and the same number of iterations. PageRank suits the question because one iteration is a single SpMV over all edges plus three linear passes over the vertices; there is no frontier, no priority order and no convergence trick that a framework could exploit better than plain code. [claim:C005] [evidence:E040]
+This paper asks what a framework of this kind still costs on the simplest algorithm it supports, on processors released a decade after it was written, and where the cost comes from. We re-implemented PageRank as a generalized SpMV from the description in the GraphMat paper, without reading GraphMat's code first, and then ran both on the same graphs with the same damping factor and the same number of iterations. PageRank suits the question because one iteration is a single SpMV over all edges plus three linear passes over the vertices; there is no frontier, no priority order and no convergence trick that a framework could exploit better than plain code. Section 7 repeats the comparison for two algorithms that do have a frontier, breadth-first search and single-source shortest paths. [claim:C005] [evidence:E040]
 
-The paper makes five contributions.
+The paper makes six contributions.
 
 - An equivalence analysis showing that GraphMat's PageRank program computes the same ranks as ours except for one runtime rule, confirmed by a simulation of that rule on six graphs. [claim:C006] [evidence:E035,E036]
 - A like-for-like comparison with GraphMat on three machines, at up to 16 threads, in which our code is faster on every graph at every thread count. [claim:C007] [evidence:E031,E033,E034]
 - A six-variant ablation that separates the effect of load balancing, the sparse layout and SIMD, each against a control that differs in one respect. [claim:C008] [evidence:E031,E040]
 - Hardware-counter evidence that GraphMat is bound by instruction count and our code by memory latency, which explains both the gap and why the two codes scale differently. [claim:C009] [evidence:E032]
 - A provisional roofline view of the same measurements, which places every code far below the memory-bandwidth limit of the lab machine. [claim:C010] [evidence:E041]
+- A repeat of the comparison for breadth-first search and single-source shortest paths on the lab machine, two algorithms in which GraphMat's tracking of active vertices has work to save. [claim:C065] [evidence:E045,E046]
 
 The results support the GraphMat paper on one of its two explanations and reverse the other. Against hand-written code GraphMat has the higher instruction count by an order of magnitude, but it has far fewer memory stalls than our kernels, and that second property is why it keeps scaling where our variants flatten. [claim:C011] [evidence:E032]
 
@@ -376,6 +377,117 @@ All of our variants sit at 0.12 to 0.13 operations per byte. The ridge point, wh
 
 Three parts of this analysis are provisional and should be replaced by measurements before the result is relied on. The bandwidth roof is the theoretical maximum of the fastest memory the processor supports [@E030]; the speed of the installed memory was not recorded, and the STREAM benchmark [@E028] has not yet been run on the lab machine. The peak-compute roofs are theoretical, from core counts, clock rates and 16 double-precision operations per cycle on a performance core. The traffic estimate counts one 64-byte line per last-level cache miss and so omits lines that the prefetcher brings in before they are missed, which means the true traffic is higher and the true intensity lower than Table 16 shows. [claim:C052] [evidence:E041,E030]
 
+## BFS and SSSP
+
+### Two algorithms with a frontier
+
+PageRank is the workload least suited to the machinery a graph framework carries: every vertex is active in every iteration, so GraphMat's bitvector of active vertices saves nothing. The GraphMat paper also evaluates breadth-first search (BFS) and single-source shortest paths (SSSP) [@E001], and for these GraphMat sends messages only from the vertices that changed in the previous round [@E008]. We put both algorithms through the same pipeline on the lab machine, with GraphMat's own BFS and SSSP programs as the baselines. [claim:C066] [evidence:E049]
+
+### Variants, baselines and measurement
+
+Both algorithms are written as pull sweeps over the CSR of A^{T} on 32-bit integers, repeated until a sweep changes nothing. In a BFS sweep a vertex without a depth takes the next depth if one of its in-neighbours is on the current level, and it stops reading its row at the first such neighbour. An SSSP sweep is one synchronous Bellman-Ford round, dist(v) = min(dist(v), dist(u) + w(u, v)) over the in-neighbours u of v. The graph files hold no weights, so each edge gets an integer weight from 1 to 255 computed from a hash of its two endpoints, and GraphMat is given the same weights. Each algorithm has the six variants of Table 1, with the same layouts and schedules; the SIMD kernels work on four 32-bit lanes. Our variants visit every vertex in every sweep and keep no frontier. [claim:C067] [evidence:E049]
+
+The baselines are GraphMat's BFS and SSSP vertex programs, copied unchanged and run through its runtime by drivers like the one for PageRank [@E008]. A run starts at the vertex with the most out-edges (Table 17). Each timing is the median of 10 whole runs, at 1, 2, 4, 8 and 16 threads with the thread placement of the PageRank runs. Hardware counters are reported per whole run on soc-LiveJournal1: each configuration is measured with 2 and with 12 runs in one process, and we report the difference divided by 10. [claim:C068] [evidence:E045,E046,E047,E049]
+
+Distances are integers, so they are compared exactly and not within a tolerance. The serial code is checked against NetworkX [@E006] on the test graphs and on email-Enron, and every other variant against the serial code at 1, 3 and 16 threads; all 127 checks pass for each algorithm. GraphMat's distances equal ours for every vertex of the three benchmark graphs, and GraphMat takes the same number of sweeps as our code. Only the simd and combined binaries contain gather instructions; for SSSP the compiler's vectorizer is switched off in the other four kernels so that they stay scalar controls. [claim:C069] [evidence:E048,E049]
+
+Table 17. Source vertex, vertices reached and sweeps until nothing changes. GraphMat takes the same number of sweeps as our code. <!-- [claim:C920] [evidence:E048] -->
+
+| Graph | Source vertex | Reached | BFS sweeps | Largest depth | SSSP sweeps | Largest distance | <!-- [claim:C920] [evidence:E048] -->
+|---|---:|---:|---:|---:|---:|---:|
+| email-Enron | 5,038 | 33,696 | 9 | 8 | 19 | 959 | <!-- [claim:C920] [evidence:E048] -->
+| rmat-20 | 897,293 | 546,266 | 6 | 5 | 13 | 679 | <!-- [claim:C920] [evidence:E048] -->
+| soc-LiveJournal1 | 10,009 | 4,400,347 | 14 | 13 | 39 | 1,181 | <!-- [claim:C920] [evidence:E048] -->
+
+### BFS
+
+Every BFS variant is faster than GraphMat's BFS on every graph and at every thread count, by 1.6 to 8.5× (Tables 18 and 19). With one thread our serial loop is 2.7 to 4.7× faster than GraphMat. GraphMat's own speedup from 1 to 16 threads is 4.6× on soc-LiveJournal1 and 5.6× on rmat-20, below the 9.6× and 8.5× it reached in PageRank; our fastest variant at 16 threads is 7.4× and 11.1× faster than our serial code on those graphs (Figure 4). [claim:C070] [evidence:E045,E031]
+
+Table 18. BFS and SSSP on the lab machine, ms per whole run. The ratio in brackets is GraphMat's time divided by ours at the same thread count; the variant named is our fastest at 16 threads. Enron is email-Enron and LJ is soc-LiveJournal1. <!-- [claim:C921] [evidence:E045,E046] -->
+
+| Algorithm | Graph | GraphMat, 1 | Our serial | GraphMat, 16 | Our best at 16 | <!-- [claim:C921] [evidence:E045,E046] -->
+|---|---|---:|---:|---:|---:|
+| BFS | Enron | 3.59 | 0.758 (4.73×) | 1.40 | 0.196 (static, 7.12×) | <!-- [claim:C921] [evidence:E045,E046] -->
+| BFS | rmat-20 | 100 | 36.6 (2.74×) | 17.8 | 3.28 (dynamic, 5.43×) | <!-- [claim:C921] [evidence:E045,E046] -->
+| BFS | LJ | 931 | 326 (2.85×) | 201 | 43.9 (dynamic, 4.58×) | <!-- [claim:C921] [evidence:E045,E046] -->
+| SSSP | Enron | 13.8 | 5.08 (2.72×) | 4.15 | 0.671 (dynamic, 6.18×) | <!-- [claim:C921] [evidence:E045,E046] -->
+| SSSP | rmat-20 | 289 | 245 (1.18×) | 43.6 | 39.2 (dynamic, 1.11×) | <!-- [claim:C921] [evidence:E045,E046] -->
+| SSSP | LJ | 4236 | 3457 (1.23×) | 653 | 487 (combined, 1.34×) | <!-- [claim:C921] [evidence:E045,E046] -->
+
+![Figure 4. BFS: speedup over single-threaded GraphMat on soc-LiveJournal1, lab machine.](../../results/machines/lab-i7-14700/speedup-bfs-soc-LiveJournal1.png) <!-- [claim:C924] [evidence:E045] -->
+
+On soc-LiveJournal1 dynamic scheduling is 1.26 to 1.73× faster than static from 2 to 16 threads. The sliced ELLPACK layout, which helped PageRank, costs time in BFS on this graph: static CSR is 1.2 to 1.4× faster than ell_scalar at every thread count, and ell_scalar executes 49% more instructions than static (Table 20). A likely reason is the early exit: a CSR row stops at the first in-neighbour on the current level, while a chunk of four rows reads on until all four have found one. We did not measure this separately. On rmat-20 the layout helps instead, by 1.29 to 1.50×. [claim:C071] [evidence:E045,E047]
+
+Table 19. BFS and SSSP on the lab machine: GraphMat's time divided by the time of each variant at the same thread count T. Values below 1 mean GraphMat is faster. Enron is email-Enron and LJ is soc-LiveJournal1. <!-- [claim:C922] [evidence:E045,E046] -->
+
+| Algorithm | Graph | T | static | dynamic | ell_scalar | simd | combined | <!-- [claim:C922] [evidence:E045,E046] -->
+|---|---|---:|---:|---:|---:|---:|---:|
+| BFS | Enron | 1 | 4.80 | 4.74 | 5.55 | 8.49 | 8.48 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 4.70 | 5.72 | 5.11 | 7.42 | 5.34 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 4.86 | 6.33 | 4.11 | 5.66 | 5.00 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 5.48 | 6.20 | 2.85 | 3.82 | 4.93 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 7.12 | 5.71 | 4.22 | 4.87 | 4.84 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  | rmat-20 | 1 | 2.95 | 2.76 | 4.44 | 4.90 | 5.06 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 3.23 | 3.42 | 4.15 | 5.71 | 5.26 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 3.64 | 3.75 | 4.87 | 5.69 | 5.69 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 4.63 | 4.64 | 5.99 | 7.91 | 5.74 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 3.27 | 5.43 | 4.31 | 3.74 | 4.78 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  | LJ | 1 | 2.82 | 2.82 | 2.29 | 2.39 | 3.01 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 2.59 | 3.27 | 2.04 | 2.08 | 3.24 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 2.49 | 3.60 | 1.76 | 1.61 | 3.70 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 2.50 | 3.99 | 1.88 | 2.16 | 3.40 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 2.65 | 4.58 | 2.14 | 1.91 | 4.01 | <!-- [claim:C922] [evidence:E045,E046] -->
+| SSSP | Enron | 1 | 2.69 | 2.59 | 5.82 | 8.23 | 8.21 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 2.45 | 3.13 | 4.40 | 6.08 | 7.55 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 2.27 | 3.76 | 3.28 | 4.37 | 7.40 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 2.31 | 4.76 | 2.64 | 3.42 | 6.90 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 3.25 | 6.18 | 3.27 | 4.06 | 3.59 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  | rmat-20 | 1 | 1.19 | 1.13 | 1.36 | 1.52 | 1.36 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 1.13 | 1.16 | 1.41 | 1.69 | 1.72 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 1.27 | 1.29 | 1.43 | 1.81 | 1.78 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 1.29 | 1.35 | 1.39 | 1.63 | 1.61 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 0.83 | 1.11 | 0.72 | 0.71 | 1.06 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  | LJ | 1 | 1.22 | 1.21 | 1.33 | 1.64 | 1.64 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 2 | 0.96 | 1.30 | 0.90 | 1.15 | 1.77 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 4 | 0.75 | 1.35 | 0.71 | 0.89 | 1.82 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 8 | 0.66 | 1.28 | 0.60 | 0.73 | 1.48 | <!-- [claim:C922] [evidence:E045,E046] -->
+|  |  | 16 | 0.67 | 1.25 | 0.71 | 0.82 | 1.34 | <!-- [claim:C922] [evidence:E045,E046] -->
+
+### SSSP
+
+SSSP is closer. On email-Enron every variant is 2.3 to 8.2× faster than GraphMat. On rmat-20 every variant leads by 1.1 to 1.8× up to 8 threads, and at 16 threads only dynamic (1.11×) and combined (1.06×) still do. On soc-LiveJournal1 every variant leads with one thread, by 1.2 to 1.6×, but static and ell_scalar fall behind GraphMat from 2 threads and simd from 4, as far as 0.60×, while dynamic stays 1.21 to 1.35× ahead and combined 1.34 to 1.82× (Table 19, Figure 5). [claim:C072] [evidence:E046]
+
+![Figure 5. SSSP: speedup over single-threaded GraphMat on soc-LiveJournal1, lab machine. The graphmat line passes every statically scheduled variant.](../../results/machines/lab-i7-14700/speedup-sssp-soc-LiveJournal1.png) <!-- [claim:C925] [evidence:E046] -->
+
+Load balancing decides this result. On soc-LiveJournal1 dynamic is 1.35 to 1.95× faster than static from 2 to 16 threads, and GraphMat, which balances load by design, passes every variant that does not. The vector instructions give more here than in PageRank: with one thread simd is 1.12 to 1.42× faster than ell_scalar in SSSP and 1.04 to 1.53× in BFS, against 1.05 to 1.10× in PageRank on the same machine. [claim:C073] [evidence:E045,E046,E031]
+
+### Hardware counters
+
+Table 20 gives the counters for one whole run on soc-LiveJournal1 with one thread. In BFS GraphMat executes 13.3 billion instructions, 7.8 times as many as our CSR loop, and it also loses more cycles to L3 misses than any of our variants: 773 million against 365 to 541 million. In SSSP GraphMat executes 54.5 billion instructions, only 2.2 times as many as our CSR loop, and loses 1.3 billion cycles to L3 misses against 3.0 to 8.8 billion for our variants. The pattern of PageRank, in which GraphMat executes many more instructions and stalls far less on memory, therefore holds for SSSP with a much smaller instruction gap. It does not hold for BFS, where GraphMat is behind on both counts. [claim:C074] [evidence:E047,E032]
+
+Table 20. Lab machine, soc-LiveJournal1, one thread: millions of events per whole run. <!-- [claim:C923] [evidence:E047] -->
+
+| Algorithm | Code | Instr. | Cycles | IPC | Cache misses | Stall cycles | L3-miss stalls | <!-- [claim:C923] [evidence:E047] -->
+|---|---|---:|---:|---:|---:|---:|---:|
+| BFS | GraphMat | 13,309 | 5,354 | 2.49 | 72 | 1,752 | 773 | <!-- [claim:C923] [evidence:E047] -->
+|  | serial | 1,712 | 1,747 | 0.98 | 28 | 950 | 480 | <!-- [claim:C923] [evidence:E047] -->
+|  | static | 1,712 | 1,804 | 0.95 | 29 | 1,006 | 541 | <!-- [claim:C923] [evidence:E047] -->
+|  | dynamic | 1,713 | 1,779 | 0.96 | 29 | 977 | 494 | <!-- [claim:C923] [evidence:E047] -->
+|  | ell_scalar | 2,549 | 1,984 | 1.28 | 29 | 809 | 365 | <!-- [claim:C923] [evidence:E047] -->
+|  | simd | 1,079 | 1,656 | 0.65 | 29 | 966 | 456 | <!-- [claim:C923] [evidence:E047] -->
+|  | combined | 1,073 | 1,669 | 0.64 | 29 | 980 | 474 | <!-- [claim:C923] [evidence:E047] -->
+| SSSP | GraphMat | 54,544 | 22,628 | 2.41 | 163 | 6,097 | 1,297 | <!-- [claim:C923] [evidence:E047] -->
+|  | serial | 24,572 | 23,570 | 1.04 | 427 | 12,602 | 8,754 | <!-- [claim:C923] [evidence:E047] -->
+|  | static | 24,389 | 19,161 | 1.27 | 366 | 8,689 | 4,472 | <!-- [claim:C923] [evidence:E047] -->
+|  | dynamic | 24,387 | 18,497 | 1.32 | 342 | 7,954 | 3,406 | <!-- [claim:C923] [evidence:E047] -->
+|  | ell_scalar | 19,846 | 17,049 | 1.16 | 349 | 7,193 | 2,982 | <!-- [claim:C923] [evidence:E047] -->
+|  | simd | 8,009 | 13,511 | 0.59 | 333 | 8,109 | 4,472 | <!-- [claim:C923] [evidence:E047] -->
+|  | combined | 7,877 | 13,702 | 0.57 | 337 | 8,303 | 4,719 | <!-- [claim:C923] [evidence:E047] -->
+
+Our SSSP and BFS kernels wait on memory as the PageRank kernels do. The AVX2 kernel removes 60% of the instructions of ell_scalar in SSSP but 21% of its cycles, and 58% of the instructions in BFS but 17% of the cycles. [claim:C075] [evidence:E047]
+
+The spread between runs is larger for BFS than for SSSP. The range between the fastest and slowest of the 10 runs has a median of 9% of the median time for BFS and 3% for SSSP. It is largest on email-Enron, where a whole BFS of our code takes less than a millisecond and the range reaches 268% (simd, 16 threads). On soc-LiveJournal1 the range is at most 25% for BFS and about 10% for SSSP, so on that graph only the ratios close to 1 are within the noise. [claim:C076] [evidence:E045,E046]
+
 ## Discussion
 
 ### What the comparison shows
@@ -384,13 +496,15 @@ A general framework pays for its generality on a simple algorithm. Our serial lo
 
 The same counters show what GraphMat does well. Its partitioned traversal keeps L3-miss stalls at about a ninth of ours, and it keeps scaling where our memory-bound kernels flatten. Whether GraphMat would overtake our variants at higher core counts cannot be read from our data, which stop at 16 threads on a hybrid processor. [claim:C054] [evidence:E031,E032]
 
+BFS and SSSP qualify the first lesson. In BFS the hand-written code keeps a lead of 1.6 to 8.5×. In SSSP on the largest graph that lead survives only with load balancing: GraphMat overtakes every one of our variants that uses a static schedule, and the variants that balance load as GraphMat does stay 1.21 to 1.82× ahead. What a framework costs therefore depends on the algorithm, and for SSSP it also depends on whether the hand-written code does the load balancing that the framework already provides. [claim:C077] [evidence:E045,E046]
+
 For our own variants the ablation gives a clear order of importance. Balancing the load matters most, because it removes waiting that no amount of kernel tuning can recover. The layout matters next, mainly at low thread counts. The vector instructions matter least, because they reduce a quantity, the instruction count, that was not limiting the kernel. A layout and a SIMD kernel deliver fewer instructions; fewer stalls need a better order of memory accesses. [claim:C055] [evidence:E031,E032]
 
 ### Limitations
 
 The cloud machines are 2-core virtual machines shared with other tenants. We report medians of 10 runs, and the spread is recorded in the result files: the range between the fastest and slowest run has a median of 9% of the median time on the lab machine, 7% on the AMD machine and 4% on the Xeon. A tenth of the lab configurations have a range above 37%, and the largest is 128% (ell_scalar, rmat-20, 8 threads). Ratios close to 1 in our tables are therefore within noise, and we draw conclusions only from the larger ones. [claim:C056] [evidence:E031,E033,E034]
 
-GraphMat was built with g++ and not with the Intel compiler its authors used, and we did not tune its number of partitions. The lab processor is hybrid, so its 16-thread points mix the effect of graph skew with the effect of two kinds of cores, and its stall counters exist only on the performance cores. Hardware counters were collected on one graph and one machine. We studied one algorithm; PageRank touches every edge in every iteration, which is the case least favourable to the machinery GraphMat carries for algorithms with sparse frontiers. Our results say nothing about those algorithms. [claim:C057] [evidence:E032,E037]
+GraphMat was built with g++ and not with the Intel compiler its authors used, and we did not tune its number of partitions. The lab processor is hybrid, so its 16-thread points mix the effect of graph skew with the effect of two kinds of cores, and its stall counters exist only on the performance cores. Hardware counters were collected on one graph and one machine. PageRank touches every edge in every iteration, which is the case least favourable to the machinery GraphMat carries for algorithms with sparse frontiers. BFS and SSSP exercise that machinery, but we ran them on the lab machine only and from one source vertex per graph. Our variants for them sweep every vertex in every round and keep no frontier, so reference implementations that do keep one, such as those of the GAP Benchmark Suite [@E016], would be a stronger hand-written baseline than ours. [claim:C057] [evidence:E032,E037,E049]
 
 The comparison of ranks rests on a simulation of GraphMat's rule and not on a modified GraphMat. The simulation reproduces the measured differences on six graphs, which we take as strong support for the explanation, but we did not patch GraphMat's runtime to apply the update to every vertex and confirm that the ranks then agree. [claim:C058] [evidence:E035,E036]
 
@@ -400,11 +514,11 @@ The counters point to the next step: reduce the L3 misses of the SpMV. Blocking 
 
 ## Conclusion
 
-GraphMat's PageRank computes our PageRank except for one rule of its runtime, and a from-scratch implementation of the same SpMV is 2.2 to 15.3× faster than GraphMat at equal thread counts on three machines, at up to 16 threads. GraphMat spends 11 times as many instructions per iteration as our CSR loop but loses about a ninth as many cycles to L3 misses, so it scales better than our code. Among our optimizations, dynamic scheduling over many small row blocks matters most on real graphs, the sliced ELLPACK layout helps mainly at low thread counts, and the AVX2 gather kernel, although it halves the instruction count, gains about 10% at best and loses on some processors, because our SpMV waits on memory. [claim:C060] [evidence:E031,E032,E033,E034,E035,E036]
+GraphMat's PageRank computes our PageRank except for one rule of its runtime, and a from-scratch implementation of the same SpMV is 2.2 to 15.3× faster than GraphMat at equal thread counts on three machines, at up to 16 threads. GraphMat spends 11 times as many instructions per iteration as our CSR loop but loses about a ninth as many cycles to L3 misses, so it scales better than our code. Among our optimizations, dynamic scheduling over many small row blocks matters most on real graphs, the sliced ELLPACK layout helps mainly at low thread counts, and the AVX2 gather kernel, although it halves the instruction count, gains about 10% at best and loses on some processors, because our SpMV waits on memory. For BFS and SSSP, measured on the lab machine only, every BFS variant is 1.6 to 8.5× faster than GraphMat's BFS, while in SSSP on soc-LiveJournal1 only the dynamically scheduled variants stay ahead of GraphMat at every thread count, by 1.21 to 1.82×, and the statically scheduled ones fall as far as 0.60×. [claim:C060] [evidence:E031,E032,E033,E034,E035,E036,E045,E046]
 
 ## Author contributions
 
-Draft statement, agreed among the authors but not yet recorded as CRediT roles. Muhammad Mehdi: the parallel kernels (dynamic scheduling with over-partitioning, the sliced ELLPACK layout with its scalar control and the AVX2 gather kernel, and the combined variant), the GraphMat driver and the cloud runs. Zain Sukhera: the foundation of the code base, the loader and CSR, the serial and static variants, the correctness tests, the Linux checks and the rank comparison with GraphMat. Zaid Bin Umer: the benchmark and perf scripts, the tools, the lab-machine runs and their analysis, and the earlier report, paper and slides. [claim:C061] [evidence:E044]
+Draft statement, agreed among the authors but not yet recorded as CRediT roles. Muhammad Mehdi: the parallel kernels (dynamic scheduling with over-partitioning, the sliced ELLPACK layout with its scalar control and the AVX2 gather kernel, and the combined variant), the GraphMat driver and the cloud runs. Zain Sukhera: the foundation of the code base, the loader and CSR, the serial and static variants, the correctness tests, the Linux checks and the rank comparison with GraphMat. Zaid Bin Umer: the benchmark and perf scripts, the tools, the lab-machine runs and their analysis, and the earlier report, paper and slides. The BFS and SSSP work was added after that statement and is described here from the commit history, not from an agreement among the authors: Muhammad Mehdi wrote the BFS and SSSP variants, their GraphMat baseline drivers, the distance tests and the run script, and Zain Sukhera ran them on the lab machine. [claim:C061] [evidence:E044]
 
 ## Funding
 
@@ -420,7 +534,7 @@ The study uses two public network datasets from the SNAP collection and one synt
 
 ## Data and code availability
 
-The source code, benchmark scripts and result files are in the public repository at https://github.com/zsukhera/graphmat-style-pagerank. Timings are under results/machines, one folder per machine. The roofline table and figure are under results/machines/lab-i7-14700 and were produced by tools/roofline.py. This draft and its evidence registry are under paper/. [claim:C062] [evidence:E040,E044]
+The source code, benchmark scripts and result files are in the public repository at https://github.com/zsukhera/graphmat-style-pagerank. Timings are under results/machines, one folder per machine. The roofline table and figure are under results/machines/lab-i7-14700 and were produced by tools/roofline.py. The BFS and SSSP timings, counters and check logs are in the same folder, in files whose names contain bfs or sssp. This draft and its evidence registry are under paper/. [claim:C062] [evidence:E040,E044]
 
 ## AI-use disclosure
 

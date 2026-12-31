@@ -1178,6 +1178,136 @@
         "verified_on": ""
       },
       "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E045",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/fe95dbabe99ebea53c632bcc362c5d13d190b289/results/machines/lab-i7-14700/benchmarks-bfs.csv"
+      },
+      "locator": "results/machines/lab-i7-14700/benchmarks-bfs.csv, columns median_s, min_s, max_s (seconds per whole run)",
+      "source_type": "dataset",
+      "title": "Lab machine BFS timings",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E046",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/fe95dbabe99ebea53c632bcc362c5d13d190b289/results/machines/lab-i7-14700/benchmarks-sssp.csv"
+      },
+      "locator": "results/machines/lab-i7-14700/benchmarks-sssp.csv, columns median_s, min_s, max_s (seconds per whole run)",
+      "source_type": "dataset",
+      "title": "Lab machine SSSP timings",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E047",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/fe95dbabe99ebea53c632bcc362c5d13d190b289/results/machines/lab-i7-14700/perf-sssp.csv"
+      },
+      "locator": "perf-bfs.csv and perf-sssp.csv in results/machines/lab-i7-14700, counts per whole run",
+      "source_type": "dataset",
+      "title": "Lab machine hardware counters for BFS and SSSP, soc-LiveJournal1",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E048",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/blob/fe95dbabe99ebea53c632bcc362c5d13d190b289/results/machines/lab-i7-14700/graphmat_check-sssp.txt"
+      },
+      "locator": "tests-, graphmat_check- and gather- files for bfs and sssp in results/machines/lab-i7-14700",
+      "source_type": "dataset",
+      "title": "Lab machine check logs for BFS and SSSP: distance tests, GraphMat distances, gather counts",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
+    },
+    {
+      "authors": [
+        "Muhammad Mehdi",
+        "Zain Sukhera",
+        "Zaid Bin Umer"
+      ],
+      "confidentiality": "public",
+      "evidence_id": "E049",
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/zsukhera/graphmat-style-pagerank/tree/3ee78ec"
+      },
+      "locator": "src/bfs_*.cpp, src/sssp_*.cpp, src/sssp_weights.h, src/source_driver.h, baseline/bfs_graphmat.cpp, baseline/sssp_graphmat.cpp, tests/run_dist_tests.sh, bench/lab_bfs_sssp.sh",
+      "source_type": "software",
+      "title": "BFS and SSSP source code and run script",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      },
+      "year": 2026
     }
   ]
 }

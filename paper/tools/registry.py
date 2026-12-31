@@ -28,7 +28,7 @@ KIND = {"Abstract": "result", "Results": "result", "Conclusion": "result", "Impl
         "The GraphMat baseline": "method", "Experimental setup": "method", "Discussion": "interpretive",
         "Author contributions": "declaration", "Funding": "declaration", "Competing interests": "declaration",
         "Ethics and consent": "declaration", "Data and code availability": "declaration",
-        "AI-use disclosure": "declaration"}
+        "AI-use disclosure": "declaration", "BFS and SSSP": "result"}
 REF_BASE = 800  # the reference entry of source E0nn is claim C8nn
 
 

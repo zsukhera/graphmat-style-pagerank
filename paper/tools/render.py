@@ -19,7 +19,7 @@ from docx.shared import Pt  # noqa: E402
 MS = "draft/manuscript.md"
 COL = 3.3  # usable width of one column, inches
 NUMBERED = ["Introduction", "Background and related work", "Implementation", "The GraphMat baseline",
-            "Experimental setup", "Results", "Discussion", "Conclusion"]
+            "Experimental setup", "Results", "BFS and SSSP", "Discussion", "Conclusion"]
 
 text = open(MS, encoding="utf-8").read()
 order = list(dict.fromkeys(re.findall(r"\[@(E[0-9]+)\]", text.split("<!-- references:start -->")[0])))
