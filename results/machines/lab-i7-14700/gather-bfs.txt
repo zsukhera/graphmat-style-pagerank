@@ -1,0 +1,6 @@
+bfs_combined           2
+bfs_dynamic            0
+bfs_ell_scalar         0
+bfs_serial             0
+bfs_simd               2
+bfs_static             0

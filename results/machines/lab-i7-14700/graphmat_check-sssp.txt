@@ -1,0 +1,18 @@
+== data/email-Enron.txt
+source:      5038
+iterations:  19
+reached:     33696
+iterations:  19
+PASS  all 36692 distances equal  reached = 33696  max = 959
+== data/rmat-20.txt
+source:      897293
+iterations:  13
+reached:     546266
+iterations:  13
+PASS  all 1048576 distances equal  reached = 546266  max = 679
+== data/soc-LiveJournal1.txt
+source:      10009
+iterations:  39
+reached:     4400347
+iterations:  39
+PASS  all 4847571 distances equal  reached = 4400347  max = 1181

@@ -12,6 +12,12 @@
 #   speedup = baseline time/iter at 1 thread / variant time/iter
 #   vs base = baseline time/iter at the same thread count / variant time/iter
 #
+# ALGO=bfs or ALGO=sssp times the BFS or SSSP variants instead (bin/bfs_*,
+# bin/sssp_*; baseline bin/graphmat/<algo>_graphmat, else <algo>_serial).
+# Those run from one source vertex until nothing changes, so there is no
+# iteration count to fix: the metric is the median time of a whole run, and
+# the report goes to results/benchmarks-<algo>.txt and .csv.
+#
 # Writes:
 #   results/benchmarks.txt   human-readable report (machine, settings, tables)
 #   results/benchmarks.csv   one row per run, for plots
@@ -20,9 +26,12 @@
 #   default graphs: data/email-Enron.txt, data/rmat-*.txt and
 #   data/soc-LiveJournal1.txt, whichever are present
 # Environment overrides:
+#   ALGO=pagerank       pagerank, bfs or sssp
+#   SOURCE=V            source vertex for bfs and sssp (default: the vertex
+#                       with the most out-edges, chosen by the binaries)
 #   THREADS="1 2 4 8"   thread counts      (default: 1 2 4 8 16, whatever nproc is;
 #                       counts above nproc are run but flagged as oversubscribed)
-#   ITERS=20            iterations per run
+#   ITERS=20            iterations per run (pagerank only)
 #   REPEATS=10          runs per configuration (median reported)
 #   VARIANTS="pagerank_static ..."  (default: everything in bin/)
 #   BASELINE=bin/...    baseline binary (default: GraphMat if built, else serial)
@@ -32,10 +41,25 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+ALGO=${ALGO:-pagerank}
 ITERS=${ITERS:-20}
 REPEATS=${REPEATS:-10}
 OUT_DIR=${OUT_DIR:-results}
 NPROC=$(nproc)
+
+# What differs between the algorithms: the arguments of one run, the lines of
+# its output that hold the times, and the names in the report.
+case "$ALGO" in
+    pagerank)
+        TITLE="PageRank benchmarks"; SUFFIX=""; UNIT="ms/it"; PER="_per_iter"
+        RUN_ARGS="-i $ITERS -e 0"
+        PARSE='/^time\/iter:/ {med=$2} /^iter min\/max:/ {lo=$3; hi=$4}' ;;
+    bfs|sssp)
+        TITLE="$(echo "$ALGO" | tr a-z A-Z) benchmarks"; SUFFIX="-$ALGO"; UNIT="ms"; PER=""
+        RUN_ARGS=${SOURCE:+-s $SOURCE}
+        PARSE='/^time \(s\):/ {med=$3} /^time min:/ {lo=$3} /^time max:/ {hi=$3}' ;;
+    *) echo "error: ALGO must be pagerank, bfs or sssp" >&2; exit 2 ;;
+esac
 
 THREADS=${THREADS:-1 2 4 8 16}
 
@@ -66,18 +90,18 @@ export OMP_PROC_BIND=${OMP_PROC_BIND:-spread}
 MACHINE=${MACHINE:-$(hostname -s)}
 
 if [ -z "${BASELINE:-}" ]; then
-    BASELINE=bin/pagerank_serial
-    [ -x bin/graphmat/pagerank_graphmat ] && BASELINE=bin/graphmat/pagerank_graphmat
+    BASELINE=bin/${ALGO}_serial
+    [ -x "bin/graphmat/${ALGO}_graphmat" ] && BASELINE=bin/graphmat/${ALGO}_graphmat
 fi
 [ -x "$BASELINE" ] || { echo "error: $BASELINE not built; run make (or make graphmat)" >&2; exit 2; }
 BNAME=$(basename "$BASELINE")
 # The serial baseline is single-threaded by definition.
 BTHREADS=$THREADS
-[ "$BNAME" = pagerank_serial ] && BTHREADS=1
+[ "$BNAME" = "${ALGO}_serial" ] && BTHREADS=1
 
 if [ -z "${VARIANTS:-}" ]; then
     VARIANTS=""
-    for v in bin/*; do
+    for v in bin/${ALGO}_*; do
         [ -f "$v" ] && [ -x "$v" ] && [ "$v" != "$BASELINE" ] && VARIANTS+="$(basename "$v") "
     done
 fi
@@ -93,26 +117,27 @@ fi
 [ ${#GRAPHS[@]} -gt 0 ] || { echo "error: no graphs; run make data" >&2; exit 2; }
 
 mkdir -p "$OUT_DIR"
-TXT="$OUT_DIR/benchmarks.txt"
-CSV="$OUT_DIR/benchmarks.csv"
+TXT="$OUT_DIR/benchmarks$SUFFIX.txt"
+CSV="$OUT_DIR/benchmarks$SUFFIX.csv"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# Runs one configuration; prints "median_per_iter min_per_iter max_per_iter".
+# Runs one configuration; prints "median min max": per iteration for
+# pagerank, of the whole run for bfs and sssp.
 run_one() {  # run_one <binary> <graph> <threads>
-    "$1" "$2" -t "$3" -i "$ITERS" -e 0 -r "$REPEATS" > "$TMP/out" 2>"$TMP/err" || {
+    "$1" "$2" -t "$3" $RUN_ARGS -r "$REPEATS" > "$TMP/out" 2>"$TMP/err" || {
         echo "error: $1 $2 -t $3 failed: $(head -1 "$TMP/err")" >&2; exit 1; }
-    awk '/^time\/iter:/ {med=$2} /^iter min\/max:/ {lo=$3; hi=$4}
+    awk "$PARSE"'
          END {if (lo == "") {lo = med; hi = med}; print med, lo, hi}' "$TMP/out"
 }
 
 field() { awk -v k="$1" 'index($0, k) == 1 {print $2; exit}' "$TMP/out"; }
 
-echo "variant,graph,vertices,edges,threads,iters,repeats,median_s_per_iter,min_s_per_iter,max_s_per_iter,speedup,vs_baseline,baseline,machine" > "$CSV"
+echo "variant,graph,vertices,edges,threads,iters,repeats,median_s$PER,min_s$PER,max_s$PER,speedup,vs_baseline,baseline,machine" > "$CSV"
 
 {
-    echo "PageRank benchmarks"
-    echo "==================="
+    echo "$TITLE"
+    echo "${TITLE//?/=}"
     echo
     echo "machine:     $MACHINE"
     echo "date:        $(date '+%Y-%m-%d %H:%M:%S %Z')"
@@ -124,9 +149,15 @@ echo "variant,graph,vertices,edges,threads,iters,repeats,median_s_per_iter,min_s
     echo "compiler:    $(${CXX:-g++} --version | head -1)"
     echo "flags:       -std=c++17 -O3 -march=native -fopenmp"
     echo "OpenMP env:  OMP_PLACES=$OMP_PLACES OMP_PROC_BIND=$OMP_PROC_BIND OMP_WAIT_POLICY=${OMP_WAIT_POLICY:-default}"
-    echo "method:      $ITERS fixed iterations per run (-e 0), median of $REPEATS runs;"
-    echo "             time = PageRank iteration loop only (loading not timed)"
-    echo "baseline:    ${BNAME#pagerank_}"
+    if [ "$ALGO" = pagerank ]; then
+        echo "method:      $ITERS fixed iterations per run (-e 0), median of $REPEATS runs;"
+        echo "             time = PageRank iteration loop only (loading not timed)"
+    else
+        echo "method:      one run from the source until nothing changes, median of $REPEATS runs;"
+        echo "             time = the sweeps only (loading, layout and weights not timed)"
+        echo "source:      ${SOURCE:-the vertex with the most out-edges}"
+    fi
+    echo "baseline:    ${BNAME#${ALGO}_}"
     echo "             speedup = baseline median at 1 thread / variant median"
     echo "             vs base = baseline median at the same thread count / variant median"
     echo "             min-max = fastest and slowest of the runs (shows noise)"
@@ -139,8 +170,8 @@ emit() {  # emit <variant> <threads> <median> <min> <max> <baseline at same thre
     eff=$(echo "100 * $sp / $2" | bc -l)
     if [ -n "$6" ]; then vb=$(printf '%.3f' "$(echo "$6 / $3" | bc -l)"); else vb=NA; fi
     printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%.3f,%s,%s,%s\n' "$1" "$gname" "$n" "$m" "$2" \
-        "$ITERS" "$REPEATS" "$3" "$4" "$5" "$sp" "$vb" "$BNAME" "$MACHINE" >> "$CSV"
-    printf '%-10s %7s %14.3f %19s %8.2f %8s %10.0f%%\n' "${1#pagerank_}" "$2" \
+        "$iters" "$REPEATS" "$3" "$4" "$5" "$sp" "$vb" "$BNAME" "$MACHINE" >> "$CSV"
+    printf '%-10s %7s %14.3f %19s %8.2f %8s %10.0f%%\n' "${1#${ALGO}_}" "$2" \
         "$(echo "$3 * 1000" | bc -l)" \
         "$(printf '%.3f-%.3f' "$(echo "$4 * 1000" | bc -l)" "$(echo "$5 * 1000" | bc -l)")" \
         "$sp" "$vb" "$eff" >> "$TXT"
@@ -154,7 +185,7 @@ for graph in "${GRAPHS[@]}"; do
         echo
         echo "$gname"
         echo "$(printf '%.0s-' $(seq 1 88))"
-        printf '%-10s %7s %14s %19s %8s %8s %11s\n' variant threads "median ms/it" "min-max ms/it" speedup "vs base" efficiency
+        printf '%-10s %7s %14s %19s %8s %8s %11s\n' variant threads "median $UNIT" "min-max $UNIT" speedup "vs base" efficiency
     } >> "$TXT"
 
     declare -A BASE=()
@@ -162,6 +193,7 @@ for graph in "${GRAPHS[@]}"; do
     for t in $BTHREADS; do
         echo "  $BNAME t=$t (baseline)" >&2
         read -r bt b_lo b_hi < <(run_one "$BASELINE" "$graph" "$t")
+        iters=$(field "iterations:")
         BASE[$t]=$bt
         [ -n "$base1" ] || { base1=$bt; n=$(field "vertices:"); m=$(field "edges:"); }
         emit "$BNAME" "$t" "$bt" "$b_lo" "$b_hi" "$bt"
@@ -170,10 +202,11 @@ for graph in "${GRAPHS[@]}"; do
 
     for vname in $VARIANTS; do
         vthreads=$THREADS
-        [ "$vname" = pagerank_serial ] && vthreads=1
+        [ "$vname" = "${ALGO}_serial" ] && vthreads=1
         for t in $vthreads; do
             echo "  $vname t=$t" >&2
             read -r vt v_lo v_hi < <(run_one "bin/$vname" "$graph" "$t")
+            iters=$(field "iterations:")
             emit "$vname" "$t" "$vt" "$v_lo" "$v_hi" "${BASE[$t]:-}"
         done
     done

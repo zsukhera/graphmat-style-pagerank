@@ -1,0 +1,129 @@
+PASS  bfs_serial         t=1   edge_cases.txt                   networkx  all 10 distances equal  reached = 5  max = 2
+PASS  bfs_combined       t=1   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_combined       t=3   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_combined       t=16  edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_dynamic        t=1   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_dynamic        t=3   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_dynamic        t=16  edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_ell_scalar     t=1   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_ell_scalar     t=3   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_ell_scalar     t=16  edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_simd           t=1   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_simd           t=3   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_simd           t=16  edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_static         t=1   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_static         t=3   edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_static         t=16  edge_cases.txt                   serial    all 10 distances equal  reached = 5  max = 2
+PASS  bfs_serial         t=1   edge_cases.txt s=9               networkx  all 10 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=1   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=3   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=16  edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=1   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=3   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=16  edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=1   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=3   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=16  edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=1   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=3   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=16  edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=1   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=3   edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=16  edge_cases.txt s=9               serial    all 10 distances equal  reached = 1  max = 0
+PASS  bfs_serial         t=1   rmat-10.txt                      networkx  all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_combined       t=1   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_combined       t=3   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_combined       t=16  rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_dynamic        t=1   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_dynamic        t=3   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_dynamic        t=16  rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_ell_scalar     t=1   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_ell_scalar     t=3   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_ell_scalar     t=16  rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_simd           t=1   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_simd           t=3   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_simd           t=16  rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_static         t=1   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_static         t=3   rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_static         t=16  rmat-10.txt                      serial    all 1024 distances equal  reached = 699  max = 3
+PASS  bfs_serial         t=1   rmat-10.txt s=1023               networkx  all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=1   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=3   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=16  rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=1   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=3   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=16  rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=1   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=3   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=16  rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=1   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=3   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=16  rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=1   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=3   rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=16  rmat-10.txt s=1023               serial    all 1024 distances equal  reached = 1  max = 0
+PASS  bfs_serial         t=1   tiny.txt                         networkx  all 6 distances equal  reached = 3  max = 1
+PASS  bfs_combined       t=1   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_combined       t=3   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_combined       t=16  tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_dynamic        t=1   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_dynamic        t=3   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_dynamic        t=16  tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_ell_scalar     t=1   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_ell_scalar     t=3   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_ell_scalar     t=16  tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_simd           t=1   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_simd           t=3   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_simd           t=16  tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_static         t=1   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_static         t=3   tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_static         t=16  tiny.txt                         serial    all 6 distances equal  reached = 3  max = 1
+PASS  bfs_serial         t=1   tiny.txt s=5                     networkx  all 6 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=1   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=3   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_combined       t=16  tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=1   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=3   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_dynamic        t=16  tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=1   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=3   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_ell_scalar     t=16  tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=1   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=3   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_simd           t=16  tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=1   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=3   tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_static         t=16  tiny.txt s=5                     serial    all 6 distances equal  reached = 1  max = 0
+PASS  bfs_serial         t=1   email-Enron.txt                  networkx  all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_combined       t=1   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_combined       t=3   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_combined       t=16  email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_dynamic        t=1   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_dynamic        t=3   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_dynamic        t=16  email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_ell_scalar     t=1   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_ell_scalar     t=3   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_ell_scalar     t=16  email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_simd           t=1   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_simd           t=3   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_simd           t=16  email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_static         t=1   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_static         t=3   email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_static         t=16  email-Enron.txt                  serial    all 36692 distances equal  reached = 33696  max = 8
+PASS  bfs_combined       t=1   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_combined       t=3   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_combined       t=16  soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_dynamic        t=1   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_dynamic        t=3   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_dynamic        t=16  soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_ell_scalar     t=1   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_ell_scalar     t=3   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_ell_scalar     t=16  soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_simd           t=1   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_simd           t=3   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_simd           t=16  soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_static         t=1   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_static         t=3   soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+PASS  bfs_static         t=16  soc-LiveJournal1.txt             serial    all 4847571 distances equal  reached = 4400347  max = 13
+
+127 passed, 0 failed

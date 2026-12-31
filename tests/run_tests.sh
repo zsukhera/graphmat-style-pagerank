@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # run_tests.sh — correctness harness for every PageRank variant in bin/.
+# (BFS and SSSP have their own: tests/run_dist_tests.sh.)
 #
 # For each test graph, every variant is run at each thread count and its
 # ranks are checked:
@@ -15,7 +16,7 @@
 # (block boundaries, remainders) show only at particular counts; 3 does not
 # divide the test graphs evenly, and 16 is the highest count the benchmarks use.
 #
-# Usage:  tests/run_tests.sh [variant ...]    (default: everything in bin/)
+# Usage:  tests/run_tests.sh [variant ...]    (default: every bin/pagerank_*)
 # Environment override:
 #   THREADS="1 2 4"   thread counts   (default: 1 3 16)
 # Usually run via `make test`, which builds first.
@@ -40,13 +41,13 @@ if [ ! -x "$SERIAL" ]; then
     exit 2
 fi
 
-# Variants to test: the ones named on the command line, or all of bin/.
+# Variants to test: the ones named on the command line, or every PageRank one.
 if [ $# -gt 0 ]; then
     VARIANTS=()
     for v in "$@"; do VARIANTS+=("bin/$(basename "$v")"); done
 else
     VARIANTS=()
-    for v in bin/*; do [ -f "$v" ] && [ -x "$v" ] && VARIANTS+=("$v"); done
+    for v in bin/pagerank_*; do [ -f "$v" ] && [ -x "$v" ] && VARIANTS+=("$v"); done
 fi
 
 # Graphs to test, with whether NetworkX should check them.
