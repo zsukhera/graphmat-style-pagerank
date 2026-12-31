@@ -272,7 +272,7 @@ The two cloud machines run the same steps, without the counters, from the reposi
 - [x] GraphMat on the lab machine: 1–16 threads and `perf` counters
 - [x] BFS and SSSP: six variants each, distance harness (NetworkX and serial), GraphMat's BFS and SSSP as baselines
 - [x] BFS and SSSP on the lab machine: benchmarks at 1–16 threads and `perf` counters (`bench/lab_bfs_sssp.sh`)
-- [x] Report and this README updated with the BFS and SSSP results
+- [x] Report, paper, slides and this README updated with the BFS and SSSP results
 
 ## Scope
 
